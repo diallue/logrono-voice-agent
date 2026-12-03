@@ -30,7 +30,7 @@
       "referencia": "en la parte sur de Avenida República Argentina, muy cerca de Avenida Club Deportivo",
       "paradas_bus": [
         {
-          "parada": "Club Deportivo Prov.",
+          "parada": "Club Deportivo (parada provisional)",
           "lineas": ["Línea 9"],
           "minutos_pie": 2,
           "indicacion_pie": "junto a la esquina con Avenida República Argentina"
@@ -282,7 +282,7 @@
       "referencia": "en Avenida República Argentina, justo al lado del C.D.M. Las Gaunas",
       "paradas_bus": [
         {
-          "parada": "Club Deportivo Prov.",
+          "parada": "Club Deportivo (parada provisional)",
           "lineas": ["Línea 9"],
           "minutos_pie": 2,
           "indicacion_pie": "subiendo unos metros por Avenida República Argentina"

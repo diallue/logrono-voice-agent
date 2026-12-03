@@ -13,8 +13,37 @@ _STOPWORDS_CONSULTA = {
     "PARA", "COMO", "CUAL", "CUALES", "DONDE", "CUANDO", "TIENE", "TIENEN",
     "LOGRONO", "DEPORTE", "SOBRE", "QUIERO", "SABER", "PUEDO", "PUEDE",
     "HACER", "TENGO", "HAY", "QUE", "UNA", "UNO", "LOS", "LAS", "CON",
-    "POR", "SIN", "MIS", "SUS", "ESTA", "ESTE"
+    "POR", "SIN", "MIS", "SUS", "ESTA", "ESTE",
 }
+
+_SINONIMOS_BUSQUEDA: dict[str, tuple[str, ...]] = {
+    "GIMNASIO": ("MUSCULACION", "SALAS"),
+    "GIMNASIOS": ("MUSCULACION", "SALAS"),
+    "PESAS": ("MUSCULACION",),
+    "SAUNA": ("HIDROTERMAL", "BALNEARIO"),
+    "SPA": ("HIDROTERMAL", "BALNEARIO"),
+    "JACUZZI": ("HIDROTERMAL", "BALNEARIO"),
+    "SPINNING": ("CICLO", "INDOOR"),
+    "PRECIO": ("TARIFAS", "ABONO"),
+    "PRECIOS": ("TARIFAS", "ABONO"),
+    "VALE": ("TARIFAS",),
+    "CUESTA": ("TARIFAS",),
+    "COSTE": ("TARIFAS",),
+    "BARATO": ("TARIFAS", "ABONO"),
+    "MENSUAL": ("MUSCULACION", "ABONO"),
+    "BAJA": ("RENUNCIA", "TRAMITES"),
+    "BANCO": ("SEPA", "CUENTA"),
+    "DOMICILIACION": ("SEPA", "CUENTA"),
+}
+
+
+def _expandir_palabras(palabras: list[str]) -> list[str]:
+    ampliadas = list(palabras)
+    for p in palabras:
+        for extra in _SINONIMOS_BUSQUEDA.get(p, ()):
+            if extra not in ampliadas:
+                ampliadas.append(extra)
+    return ampliadas
 
 
 def _resolver_consulta(consulta: str) -> str:
@@ -23,22 +52,23 @@ def _resolver_consulta(consulta: str) -> str:
     2. Si la pregunta no está cubierta ahí, consulta logronodeporte.es en vivo.
     """
     consulta_norm = normalizar_texto(consulta)
-    palabras = [
+    palabras_base = [
         p for p in re.findall(r"[A-Z0-9]+", consulta_norm)
         if len(p) > 2 and p not in _STOPWORDS_CONSULTA
     ]
+    palabras = _expandir_palabras(palabras_base)
     raices = [obtener_raiz(p) for p in palabras if len(p) >= 4]
 
     max_pts, bloques_locales = buscar_en_md_locales(palabras, raices)
 
     catalogo_especifico = cargar_catalogo_urls()
-    pide_url_especifica = any(p in catalogo_especifico for p in palabras)
+    pide_url_especifica = any(p in catalogo_especifico for p in palabras_base)
 
     if max_pts >= 12 and not pide_url_especifica:
         return "\n\n---\n\n".join(bloques_locales)
 
     logger.info(f"Buscando en vivo en logronodeporte.es para: '{consulta}' (pts locales={max_pts})")
-    bloques_web = buscar_en_web_en_vivo(consulta, palabras)
+    bloques_web = buscar_en_web_en_vivo(consulta, palabras_base)
 
     combinados = bloques_web + bloques_locales[:2]
     if combinados:

@@ -104,7 +104,7 @@ def formatear_ubicacion_voz(item: dict) -> str:
                 descripciones.append(tramo)
 
         if descripciones:
-            partes.append(f"En autobús urbano, te dejan cerca: {'; '.join(descripciones)}.")
+            partes.append(f"En autobús, te dejan cerca: {'; '.join(descripciones)}.")
 
     if item.get("telefono"):
         partes.append(f"Teléfono del centro: {item['telefono']}.")

@@ -3,76 +3,430 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Asistente de Voz — Logroño Deporte</title>
+  <title>Atención por Voz — Logroño Deporte</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    :root {
+      --bg-canvas: #F3F1EB;
+      --bg-surface: #FFFFFF;
+      --bg-scoreboard: #13171A;
+      --bg-scoreboard-ring: #252C32;
+
+      --ink-primary: #13171A;
+      --ink-muted: #525960;
+      --ink-on-dark: #F7F6F2;
+      --ink-on-dark-muted: #A4AEB8;
+
+      --accent-rioja: #A61C28;
+      --accent-rioja-hover: #861520;
+      --border-hairline: #DDD9CE;
+
+      --status-ok: #22C55E;
+      --status-err: #DC2626;
+
+      --font-ui: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --radius-sm: 4px;
+      --transition: 180ms ease;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
     body {
-      margin: 0; min-height: 100vh; display: grid; place-items: center;
-      background: #f6f5f1; color: #161a1d; padding: 20px;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-ui);
+      display: grid;
+      place-items: center;
+      padding: var(--sp-4);
+      -webkit-font-smoothing: antialiased;
     }
-    .card {
-      width: 100%; max-width: 380px; background: #fff; border-radius: 18px;
-      padding: 32px 24px; text-align: center;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+
+    :focus-visible {
+      outline: 2px solid var(--accent-rioja);
+      outline-offset: 2px;
     }
-    h1 { margin: 0 0 8px; font-size: 1.35rem; color: #b8292f; }
-    p { margin: 0 0 24px; color: #5a626a; font-size: 0.95rem; }
-    #estado {
-      display: inline-block; padding: 6px 14px; border-radius: 999px;
-      background: #eef2f6; font-size: 0.85rem; margin-bottom: 24px;
+
+    .phone-console {
+      width: 100%;
+      max-width: 440px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--accent-rioja);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
     }
-    button {
-      width: 100%; padding: 15px; border: 0; border-radius: 12px;
-      font-size: 1rem; font-weight: 600; cursor: pointer; color: #fff;
-      background: #b8292f;
+
+    .console-header {
+      padding: var(--sp-5) var(--sp-6);
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      border-bottom: 1px solid var(--border-hairline);
     }
-    button.colgar { background: #161a1d; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .console-header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .console-header span {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* --- SIGNATURE ELEMENT: ACOUSTIC CHRONOGRAPH CHAMBER --- */
+    .acoustic-chamber {
+      background: var(--bg-scoreboard);
+      color: var(--ink-on-dark);
+      padding: 36px var(--sp-6) 28px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--sp-4);
+    }
+
+    .dial {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: grid;
+      place-items: center;
+    }
+
+    .dial-ring {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 1px solid var(--bg-scoreboard-ring);
+      transition: border-color var(--transition), transform var(--transition);
+    }
+
+    .dial-ring-inner {
+      inset: 14px;
+      border-color: #343E46;
+    }
+
+    .dial-core {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: #1B2126;
+      border: 2px solid #3E4A54;
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 1.125rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.02em;
+      z-index: 2;
+      transition: border-color var(--transition);
+    }
+
+    .acoustic-chamber.live .dial-core {
+      border-color: var(--accent-rioja);
+    }
+
+    .acoustic-chamber.live .dial-ring-outer {
+      border-color: rgba(166, 28, 40, 0.55);
+      animation: pulse-ring 2.2s ease-out infinite;
+    }
+
+    .acoustic-chamber.live .dial-ring-inner {
+      border-color: rgba(166, 28, 40, 0.85);
+    }
+
+    .acoustic-chamber.muted .dial-core {
+      border-color: #6B7280;
+    }
+
+    .acoustic-chamber.muted .dial-ring-outer {
+      animation: none;
+      border-color: var(--bg-scoreboard-ring);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.94); opacity: 0.9; }
+      100% { transform: scale(1.16); opacity: 0; }
+    }
+
+    .call-status {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .call-hint {
+      margin: -8px 0 0;
+      font-size: 0.85rem;
+      color: var(--ink-on-dark-muted);
+      max-width: 34ch;
+    }
+
+    /* --- CONTROLS --- */
+    .controls {
+      padding: var(--sp-5) var(--sp-6);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .btn-call {
+      width: 100%;
+      padding: 14px var(--sp-4);
+      border: 1px solid var(--accent-rioja);
+      border-radius: var(--radius-sm);
+      background: var(--accent-rioja);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-call:hover:not(:disabled) {
+      background: var(--accent-rioja-hover);
+      border-color: var(--accent-rioja-hover);
+    }
+
+    .btn-call.colgar {
+      background: var(--bg-scoreboard);
+      border-color: var(--bg-scoreboard);
+    }
+
+    .btn-call.colgar:hover:not(:disabled) {
+      background: #272F36;
+      border-color: #272F36;
+    }
+
+    .btn-call:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 10px var(--sp-4);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition);
+    }
+
+    .btn-secondary:hover { background: var(--bg-canvas); }
+    .btn-secondary.active-mute {
+      background: #FDECEC;
+      border-color: var(--accent-rioja);
+      color: var(--accent-rioja);
+    }
+
+    /* --- VOICE TOPICS GUIDE --- */
+    .topics {
+      padding: var(--sp-5) var(--sp-6);
+    }
+
+    .topics-title {
+      margin: 0 0 var(--sp-3);
+      font-size: 0.875rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .topic-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--sp-2);
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .topic-grid li {
+      padding: 8px 10px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      font-size: 0.8125rem;
+      line-height: 1.3;
+    }
+
+    .topic-num {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-rioja);
+      margin-right: 4px;
+    }
+
+    .privacy-note {
+      margin: var(--sp-4) 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 420px) {
+      .topic-grid { grid-template-columns: 1fr; }
+      .console-header, .controls, .topics { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>Logroño Deporte</h1>
-    <p>Asistente telefónico virtual de información deportiva</p>
-    <div id="estado">Listo para llamar</div>
-    <button id="btnLlamar">Iniciar llamada</button>
-  </div>
+  <main class="phone-console">
+    <header class="console-header">
+      <h1>Logroño Deporte</h1>
+      <span>Voz 24 h</span>
+    </header>
+
+    <section class="acoustic-chamber" id="chamber" aria-live="polite">
+      <div class="dial" aria-hidden="true">
+        <div class="dial-ring dial-ring-outer"></div>
+        <div class="dial-ring dial-ring-inner"></div>
+        <div class="dial-core" id="timerDisplay">00:00</div>
+      </div>
+      <p class="call-status" id="estado">Listo para llamar</p>
+      <p class="call-hint" id="subEstado">Pulsa el botón para hablar con el asistente oficial.</p>
+    </section>
+
+    <section class="controls">
+      <button id="btnLlamar" class="btn-call">Iniciar llamada</button>
+      <button id="btnMute" class="btn-secondary" hidden>Silenciar micrófono</button>
+    </section>
+
+    <section class="topics" aria-label="Consultas disponibles">
+      <p class="topics-title">Puedes preguntar directamente o elegir opción:</p>
+      <ol class="topic-grid">
+        <li><span class="topic-num">1</span>Tarifas y abonos 2026</li>
+        <li><span class="topic-num">2</span>Reservas y localizador</li>
+        <li><span class="topic-num">3</span>Actividades y cursos</li>
+        <li><span class="topic-num">4</span>Centros, aforo y autobús</li>
+        <li><span class="topic-num">5</span>Trámites y oficinas</li>
+        <li><span class="topic-num">6</span>Tus cursos (DNI) y opinión</li>
+      </ol>
+      <p class="privacy-note">
+        Privacidad RGPD: tus datos personales se anonimizan automáticamente y nunca te pediremos tu domicilio ni tu ubicación.
+      </p>
+    </section>
+  </main>
 
   <script>
     let room = null;
-    const btn = document.getElementById("btnLlamar");
+    let isMuted = false;
+    let timerInterval = null;
+    let elapsedSec = 0;
+
+    const chamber = document.getElementById("chamber");
+    const timerDisplay = document.getElementById("timerDisplay");
     const estado = document.getElementById("estado");
+    const subEstado = document.getElementById("subEstado");
+    const btnLlamar = document.getElementById("btnLlamar");
+    const btnMute = document.getElementById("btnMute");
+
+    function fmtTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      stopTimer();
+      elapsedSec = 0;
+      timerDisplay.textContent = "00:00";
+      timerInterval = setInterval(() => {
+        elapsedSec += 1;
+        timerDisplay.textContent = fmtTimer(elapsedSec);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
 
     function limpiarAudios() {
       document.querySelectorAll("audio[data-lk]").forEach((el) => el.remove());
     }
 
-    async function colgar() {
+    async function colgar(motivo = "Llamada finalizada", detalle = "Puedes iniciar una nueva consulta cuando quieras.") {
+      stopTimer();
       if (room) {
-        await room.disconnect();
+        const r = room;
         room = null;
+        try { await r.disconnect(); } catch (_) {}
       }
       limpiarAudios();
-      estado.textContent = "Llamada finalizada";
-      btn.textContent = "Iniciar llamada";
-      btn.classList.remove("colgar");
-      btn.disabled = false;
+      isMuted = false;
+      chamber.classList.remove("live", "muted");
+      estado.textContent = motivo;
+      subEstado.textContent = detalle;
+      btnLlamar.textContent = "Iniciar llamada";
+      btnLlamar.classList.remove("colgar");
+      btnLlamar.disabled = false;
+      btnMute.hidden = true;
+      btnMute.classList.remove("active-mute");
+      btnMute.textContent = "Silenciar micrófono";
     }
 
-    btn.addEventListener("click", async () => {
+    btnMute.addEventListener("click", async () => {
+      if (!room) return;
+      isMuted = !isMuted;
+      try {
+        await room.localParticipant.setMicrophoneEnabled(!isMuted, {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        });
+        chamber.classList.toggle("muted", isMuted);
+        btnMute.classList.toggle("active-mute", isMuted);
+        btnMute.textContent = isMuted ? "Reactivar micrófono" : "Silenciar micrófono";
+        estado.textContent = isMuted ? "Micrófono en silencio" : "En llamada";
+        subEstado.textContent = isMuted
+          ? "El asistente no te escucha hasta que reactives el micrófono."
+          : "Habla con normalidad; puedes interrumpir en cualquier momento.";
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    btnLlamar.addEventListener("click", async () => {
       if (room) {
-        btn.disabled = true;
+        btnLlamar.disabled = true;
         await colgar();
         return;
       }
 
-      btn.disabled = true;
-      estado.textContent = "Conectando...";
+      btnLlamar.disabled = true;
+      estado.textContent = "Conectando…";
+      subEstado.textContent = "Solicitando acceso seguro a la sala de voz.";
 
       try {
         const resp = await fetch("/api/livekit-token");
-        if (!resp.ok) throw new Error("No se pudo obtener el token");
+        if (!resp.ok) throw new Error("El servidor de voz no devolvió token de acceso.");
         const { url, token } = await resp.json();
 
         room = new LivekitClient.Room();
@@ -83,24 +437,35 @@
             document.body.appendChild(el);
           }
         });
-        room.on(LivekitClient.RoomEvent.Disconnected, () => colgar());
+        room.on(LivekitClient.RoomEvent.Disconnected, () => {
+          if (room) colgar("Llamada finalizada", "La sesión de voz se ha cerrado correctamente.");
+        });
 
         await room.connect(url, token);
         await room.startAudio();
         await room.localParticipant.setMicrophoneEnabled(true, {
           echoCancellation: true,
           noiseSuppression: true,
-          autoGainControl: true,
+          autoGainControl: true
         });
 
-        estado.textContent = "En llamada — puedes hablar";
-        btn.textContent = "Colgar llamada";
-        btn.classList.add("colgar");
-        btn.disabled = false;
+        chamber.classList.add("live");
+        startTimer();
+        estado.textContent = "En llamada";
+        subEstado.textContent = "Habla con normalidad; puedes interrumpir en cualquier momento.";
+        btnLlamar.textContent = "Colgar llamada";
+        btnLlamar.classList.add("colgar");
+        btnLlamar.disabled = false;
+        btnMute.hidden = false;
       } catch (err) {
         console.error(err);
-        estado.textContent = "Error: " + err.message;
-        await colgar();
+        const esPermiso = /permission|notallowed/i.test(err.name || err.message);
+        await colgar(
+          "No se pudo iniciar la llamada",
+          esPermiso
+            ? "Permite el acceso al micrófono en tu navegador y vuelve a intentarlo."
+            : (err.message || "Comprueba que el servidor de voz esté activo.")
+        );
       }
     });
   </script>

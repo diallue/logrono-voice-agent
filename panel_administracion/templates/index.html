@@ -3,215 +3,272 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logroño Deporte · Panel del Asistente de Voz</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%23B8292F'/><text x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' fill='white' font-family='sans-serif' font-weight='700' font-size='15'>LD</text></svg>" />
-
+  <title>Logroño Deporte — Consola de Voz Municipal</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://code.highcharts.com/highcharts.js"></script>
-
   <style>
     :root {
-      --bg-canvas: #F6F5F1;
+      --bg-canvas: #F3F1EB;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #EFECE5;
-      --border: #E2E0D8;
-      --border-strong: #CCC9BE;
+      --bg-subtle: #EAE7DF;
+      --bg-scoreboard: #13171A;
+      --bg-scoreboard-cell: #1B2126;
 
-      --ink-primary: #161A1D;
-      --ink-secondary: #5A626A;
-      --ink-muted: #7C848C;
+      --ink-primary: #13171A;
+      --ink-muted: #525960;
+      --ink-on-dark: #F7F6F2;
+      --ink-on-dark-muted: #A4AEB8;
 
-      --accent: #B8292F;
-      --accent-hover: #961F24;
-      --accent-soft: #FDF2F2;
+      --accent-rioja: #A61C28;
+      --accent-rioja-hover: #861520;
+      --accent-rioja-soft: #F9E8EA;
 
-      --status-ok: #1E7A4C;
-      --status-ok-bg: #ECF7F1;
-      --status-warn: #B45309;
-      --status-warn-bg: #FEF6E7;
-      --status-err: #B8292F;
+      --border-hairline: #DDD9CE;
+      --border-dark: #2B333A;
+
+      --status-ok: #166534;
+      --status-ok-bg: #E7F5EC;
+      --status-warn: #9A3412;
+      --status-warn-bg: #FEF0E7;
+      --status-err: #991B1B;
       --status-err-bg: #FDECEC;
 
-      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --font-ui: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --space-1: 4px;
-      --space-2: 8px;
-      --space-3: 12px;
-      --space-4: 16px;
-      --space-5: 20px;
-      --space-6: 24px;
-      --space-8: 32px;
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
+      --sp-8: 32px;
+
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --rail-width: 232px;
+      --transition: 180ms ease;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after { box-sizing: border-box; }
 
-    body {
-      font-family: var(--font-sans);
+    html, body {
+      margin: 0;
+      padding: 0;
       background: var(--bg-canvas);
       color: var(--ink-primary);
+      font-family: var(--font-ui);
+      font-size: 15px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* --- Cabecera fija --- */
-    .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: var(--bg-surface);
-      border-bottom: 1px solid var(--border);
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
     }
 
-    .topbar-inner {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: 0 var(--space-6);
-      min-height: 64px;
+    :focus-visible {
+      outline: 2px solid var(--accent-rioja);
+      outline-offset: 2px;
+    }
+
+    /* --- SHELL LAYOUT --- */
+    .app-shell {
+      display: grid;
+      grid-template-columns: var(--rail-width) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* --- LEFT CIVIC RAIL --- */
+    .civic-rail {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-hairline);
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-4);
-      flex-wrap: wrap;
+      flex-direction: column;
+      padding: var(--sp-6) var(--sp-4);
+      position: sticky;
+      top: 0;
+      height: 100vh;
     }
 
     .brand {
-      display: flex;
-      align-items: center;
-      gap: var(--space-3);
+      padding: 0 var(--sp-2) var(--sp-5);
+      border-bottom: 1px solid var(--border-hairline);
+      margin-bottom: var(--sp-5);
     }
 
-    .brand-mark {
-      width: 34px;
-      height: 34px;
-      border-radius: var(--radius-sm);
-      background: var(--accent);
-      color: #FFFFFF;
-      font-weight: 700;
-      font-size: 13px;
-      letter-spacing: 0.04em;
-      display: grid;
-      place-items: center;
-      flex-shrink: 0;
+    .brand-bar {
+      width: 32px;
+      height: 3px;
+      background: var(--accent-rioja);
+      margin-bottom: var(--sp-3);
     }
 
-    .brand-title {
-      font-size: 15px;
+    .brand-name {
+      margin: 0;
+      font-size: 1.125rem;
       font-weight: 700;
-      color: var(--ink-primary);
+      letter-spacing: -0.02em;
       line-height: 1.2;
     }
 
     .brand-sub {
-      font-size: 12px;
-      color: var(--ink-secondary);
+      margin: var(--sp-1) 0 0;
+      font-size: 0.8125rem;
+      color: var(--ink-muted);
     }
 
-    .nav-tabs {
+    .rail-nav {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-1);
+      flex: 1;
+    }
+
+    .nav-btn {
       display: flex;
       align-items: center;
-      gap: var(--space-1);
-      overflow-x: auto;
-    }
-
-    .nav-tab {
-      appearance: none;
-      border: none;
-      background: transparent;
-      font-family: var(--font-sans);
-      font-size: 13.5px;
-      font-weight: 600;
-      color: var(--ink-secondary);
-      padding: 10px 14px;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px var(--sp-3);
+      border: 1px solid transparent;
       border-radius: var(--radius-sm);
+      background: transparent;
+      text-align: left;
+      font-weight: 500;
+      font-size: 0.9375rem;
+      color: var(--ink-muted);
       cursor: pointer;
-      white-space: nowrap;
-      transition: background 180ms ease, color 180ms ease;
+      transition: background var(--transition), color var(--transition), border-color var(--transition);
     }
 
-    .nav-tab:hover {
+    .nav-btn:hover {
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+    }
+
+    .nav-btn.active {
+      background: var(--bg-scoreboard);
+      color: var(--ink-on-dark);
+      font-weight: 600;
+    }
+
+    .nav-count {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      padding: 1px 6px;
+      border-radius: var(--radius-sm);
       background: var(--bg-subtle);
       color: var(--ink-primary);
     }
 
-    .nav-tab.active {
-      background: var(--accent-soft);
-      color: var(--accent);
+    .nav-btn.active .nav-count {
+      background: var(--accent-rioja);
+      color: #FFFFFF;
     }
 
-    .nav-tab:focus-visible,
-    .btn:focus-visible,
-    select:focus-visible,
-    textarea:focus-visible {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
+    .rail-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding-top: var(--sp-4);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-2);
     }
 
-    /* --- Contenedor principal --- */
-    .shell {
-      max-width: 1320px;
-      margin: 0 auto;
-      padding: var(--space-6);
+    .rail-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px var(--sp-3);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      background: var(--bg-canvas);
+      transition: border-color var(--transition), background var(--transition);
     }
 
-    .view { display: none; }
-    .view.active { display: block; }
+    .rail-link:hover {
+      border-color: var(--accent-rioja);
+      background: var(--accent-rioja-soft);
+      color: var(--accent-rioja);
+    }
+
+    .rail-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      padding: 0 var(--sp-2);
+    }
+
+    /* --- MAIN WORKSPACE --- */
+    .workspace {
+      padding: var(--sp-6) var(--sp-8);
+      max-width: 1380px;
+      width: 100%;
+    }
+
+    .view-panel { display: none; }
+    .view-panel.active { display: block; }
 
     .view-header {
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: var(--space-4);
-      margin-bottom: var(--space-6);
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-6);
       flex-wrap: wrap;
     }
 
     .view-title {
-      font-size: 24px;
+      margin: 0;
+      font-size: 1.625rem;
       font-weight: 700;
-      letter-spacing: -0.02em;
-      color: var(--ink-primary);
+      letter-spacing: -0.025em;
+      line-height: 1.15;
     }
 
     .view-desc {
-      font-size: 14px;
-      color: var(--ink-secondary);
-      margin-top: 2px;
-      max-width: 68ch;
+      margin: var(--sp-1) 0 0;
+      color: var(--ink-muted);
+      font-size: 0.9375rem;
+      max-width: 64ch;
     }
 
     .actions-row {
       display: flex;
       align-items: center;
-      gap: var(--space-2);
+      gap: var(--sp-2);
       flex-wrap: wrap;
     }
 
-    /* --- Botones --- */
+    /* --- BUTTONS --- */
     .btn {
-      appearance: none;
-      border: 1px solid var(--border-strong);
-      background: var(--bg-surface);
-      color: var(--ink-primary);
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      padding: 9px 14px;
-      border-radius: var(--radius-sm);
-      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: var(--space-2);
-      transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+      justify-content: center;
+      gap: var(--sp-2);
+      padding: 9px var(--sp-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
     }
 
     .btn:hover:not(:disabled) {
       background: var(--bg-subtle);
-      border-color: var(--ink-secondary);
+      border-color: var(--ink-muted);
     }
 
     .btn:disabled {
@@ -220,146 +277,156 @@
     }
 
     .btn-primary {
-      background: var(--accent);
-      border-color: var(--accent);
+      background: var(--accent-rioja);
+      border-color: var(--accent-rioja);
       color: #FFFFFF;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
+      background: var(--accent-rioja-hover);
+      border-color: var(--accent-rioja-hover);
     }
 
-    /* --- Tarjetas y Grids --- */
-    .panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-5);
+    .btn-ghost-dark {
+      background: transparent;
+      border-color: var(--border-dark);
+      color: var(--ink-on-dark);
     }
 
-    .panel-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--space-3);
-      margin-bottom: var(--space-4);
+    .btn-ghost-dark:hover:not(:disabled) {
+      background: var(--bg-scoreboard-cell);
+      border-color: var(--ink-on-dark-muted);
     }
 
-    .panel-title {
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
-
-    .panel-meta {
-      font-size: 12px;
-      color: var(--ink-muted);
-      font-family: var(--font-mono);
-    }
-
-    /* Hero KPI + Banda de métricas */
-    .kpi-grid {
+    /* --- SIGNATURE ELEMENT: CIVIC SCOREBOARD HERO --- */
+    .scoreboard {
+      background: var(--bg-scoreboard);
+      color: var(--ink-on-dark);
+      border-top: 3px solid var(--accent-rioja);
+      border-radius: var(--radius-sm);
       display: grid;
-      grid-template-columns: 1.35fr 2fr;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
-    }
-
-    .hero-kpi {
-      background: var(--ink-primary);
-      color: #FFFFFF;
-      border-radius: var(--radius-md);
-      padding: var(--space-6);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: var(--space-4);
-    }
-
-    .hero-label {
-      font-size: 13px;
-      color: #C7CDD4;
-      font-weight: 500;
-    }
-
-    .hero-value {
-      font-family: var(--font-mono);
-      font-size: 42px;
-      font-weight: 600;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      margin-top: var(--space-2);
-    }
-
-    .hero-bar {
-      width: 100%;
-      height: 6px;
-      background: rgba(255, 255, 255, 0.16);
-      border-radius: 999px;
+      grid-template-columns: minmax(260px, 1.1fr) minmax(0, 2fr);
+      margin-bottom: var(--sp-6);
       overflow: hidden;
-      margin-top: var(--space-3);
     }
 
-    .hero-bar-fill {
-      height: 100%;
-      background: #4ADE80;
-      width: 0%;
-      transition: width 300ms ease;
-    }
-
-    .hero-foot {
-      display: flex;
-      justify-content: space-between;
-      gap: var(--space-3);
-      font-size: 12.5px;
-      color: #C7CDD4;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
-      padding-top: var(--space-3);
-    }
-
-    .metrics-strip {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: var(--space-4);
-    }
-
-    .metric-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-5);
+    .scoreboard-primary {
+      padding: var(--sp-6);
+      border-right: 1px solid var(--border-dark);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: var(--space-2);
+      gap: var(--sp-4);
     }
 
-    .metric-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--ink-secondary);
+    .scoreboard-label {
+      font-size: 0.875rem;
+      color: var(--ink-on-dark-muted);
+      margin: 0;
     }
 
-    .metric-value {
+    .scoreboard-figure {
       font-family: var(--font-mono);
-      font-size: 28px;
+      font-size: clamp(2.5rem, 4vw, 3.5rem);
       font-weight: 600;
-      color: var(--ink-primary);
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      margin: var(--sp-2) 0;
+    }
+
+    .scoreboard-sub {
+      font-size: 0.875rem;
+      color: var(--ink-on-dark-muted);
+      margin: 0;
+    }
+
+    .scoreboard-ledger {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto auto;
+    }
+
+    .ledger-cell {
+      padding: var(--sp-5) var(--sp-6);
+      border-bottom: 1px solid var(--border-dark);
+      border-right: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .ledger-cell:nth-child(2n) { border-right: 0; }
+    .ledger-cell:nth-last-child(-n+2) { border-bottom: 0; }
+
+    .ledger-val {
+      font-family: var(--font-mono);
+      font-size: 1.625rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
     }
 
-    .metric-note {
-      font-size: 12.5px;
-      color: var(--ink-muted);
+    .ledger-note {
+      font-size: 0.8125rem;
+      color: var(--ink-on-dark-muted);
     }
 
-    /* Grid de gráficas asimétrico 7 / 5 */
+    .scoreboard-bar {
+      grid-column: 1 / -1;
+      background: var(--bg-scoreboard-cell);
+      border-top: 1px solid var(--border-dark);
+      padding: var(--sp-3) var(--sp-6);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      flex-wrap: wrap;
+    }
+
+    .scoreboard-bar-status {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--ink-on-dark-muted);
+    }
+
+    /* --- ASYMMETRIC DATA SECTIONS --- */
     .charts-grid {
       display: grid;
-      grid-template-columns: 7fr 5fr;
-      gap: var(--space-4);
-      margin-bottom: var(--space-5);
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--sp-6);
+      margin-bottom: var(--sp-6);
+    }
+
+    .sheet {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: var(--sp-5) var(--sp-6);
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-4);
+      padding-bottom: var(--sp-3);
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .sheet-title {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .sheet-meta {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
     }
 
     .chart-box {
@@ -367,155 +434,159 @@
       height: 290px;
     }
 
-    /* Tabla de herramientas */
-    .tools-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: var(--space-3);
+    /* --- TOOL USAGE LEDGER --- */
+    .tool-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
     }
 
     .tool-row {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: var(--space-3) var(--space-4);
-      display: flex;
+      display: grid;
+      grid-template-columns: minmax(170px, 240px) minmax(0, 1fr) 56px;
       align-items: center;
-      justify-content: space-between;
-      background: var(--bg-canvas);
+      gap: var(--sp-4);
     }
 
     .tool-name {
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    .tool-code {
+      display: block;
       font-family: var(--font-mono);
-      font-size: 12.5px;
-      color: var(--ink-primary);
+      font-size: 0.74rem;
+      color: var(--ink-muted);
+      font-weight: 400;
+    }
+
+    .tool-track {
+      height: 8px;
+      background: var(--bg-canvas);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .tool-fill {
+      height: 100%;
+      background: var(--bg-scoreboard);
+      transition: width 300ms ease;
+    }
+
+    .tool-row:first-child .tool-fill {
+      background: var(--accent-rioja);
     }
 
     .tool-count {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 0.875rem;
       font-weight: 600;
-      color: var(--accent);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* --- Badges y Pills --- */
-    .pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
-
-    .pill-ok { background: var(--status-ok-bg); color: var(--status-ok); }
-    .pill-warn { background: var(--status-warn-bg); color: var(--status-warn); }
-    .pill-err { background: var(--status-err-bg); color: var(--status-err); }
-    .pill-neutral { background: var(--bg-subtle); color: var(--ink-secondary); }
-
-    .rgpd-mask {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      background: var(--status-warn-bg);
-      color: var(--status-warn);
-      border: 1px solid #F3D9A4;
-      padding: 1px 5px;
-      border-radius: 4px;
-    }
-
-    /* --- Vista Llamadas (Maestro-Detalle) --- */
-    .filters-bar {
+    /* --- LLAMADAS: MASTER-DETAIL --- */
+    .filter-strip {
       display: flex;
       align-items: center;
-      gap: var(--space-3);
+      gap: var(--sp-3);
+      margin-bottom: var(--sp-4);
       flex-wrap: wrap;
-      margin-bottom: var(--space-4);
-      padding: var(--space-3) var(--space-4);
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
     }
 
-    .filters-bar select {
-      font-family: var(--font-sans);
-      font-size: 13px;
-      padding: 7px 10px;
-      border: 1px solid var(--border-strong);
+    .select-input {
+      padding: 8px var(--sp-3);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
       background: var(--bg-surface);
-      color: var(--ink-primary);
+      font-size: 0.875rem;
+      min-width: 220px;
     }
 
-    .check-label {
+    .toggle-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 13px;
-      color: var(--ink-secondary);
+      gap: var(--sp-2);
+      padding: 8px var(--sp-3);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      font-size: 0.875rem;
+      font-weight: 500;
       cursor: pointer;
+      user-select: none;
+      transition: background var(--transition), border-color var(--transition), color var(--transition);
     }
 
-    .split-layout {
+    .toggle-chip input { margin: 0; accent-color: var(--accent-rioja); }
+    .toggle-chip:has(input:checked) {
+      border-color: var(--accent-rioja);
+      background: var(--accent-rioja-soft);
+      color: var(--accent-rioja);
+    }
+
+    .master-detail {
       display: grid;
-      grid-template-columns: 400px 1fr;
-      gap: var(--space-4);
+      grid-template-columns: 350px minmax(0, 1fr);
+      gap: var(--sp-5);
       align-items: start;
     }
 
     .session-list {
       background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      max-height: 660px;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      max-height: 72vh;
       overflow-y: auto;
     }
 
     .session-item {
       width: 100%;
-      text-align: left;
+      border: 0;
+      border-bottom: 1px solid var(--border-hairline);
+      border-left: 3px solid transparent;
       background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: var(--space-4);
+      padding: var(--sp-4);
+      text-align: left;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      font-family: var(--font-sans);
-      transition: background 150ms ease;
+      gap: var(--sp-1);
+      transition: background var(--transition), border-color var(--transition);
     }
 
-    .session-item:last-child { border-bottom: none; }
+    .session-item:last-child { border-bottom: 0; }
     .session-item:hover { background: var(--bg-canvas); }
     .session-item.selected {
-      background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
+      background: var(--accent-rioja-soft);
+      border-left-color: var(--accent-rioja);
     }
 
     .session-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: var(--space-2);
+      gap: var(--sp-2);
     }
 
-    .session-id {
-      font-family: var(--font-mono);
-      font-size: 12px;
+    .session-cat {
       font-weight: 600;
+      font-size: 0.9rem;
       color: var(--ink-primary);
     }
 
     .session-date {
       font-family: var(--font-mono);
-      font-size: 11.5px;
+      font-size: 0.75rem;
       color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
     }
 
     .session-intent {
-      font-size: 13px;
-      color: var(--ink-secondary);
+      font-size: 0.83rem;
+      color: var(--ink-muted);
+      margin: 0;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -524,824 +595,1160 @@
 
     .session-badges {
       display: flex;
+      gap: var(--sp-2);
+      margin-top: var(--sp-1);
       flex-wrap: wrap;
-      gap: 6px;
-      margin-top: 2px;
     }
 
-    .detail-box {
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 2px 7px;
+      border-radius: 3px;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .badge-ok { background: var(--status-ok-bg); color: var(--status-ok); }
+    .badge-warn { background: var(--status-warn-bg); color: var(--status-warn); }
+    .badge-err { background: var(--status-err-bg); color: var(--status-err); }
+
+    .dossier {
       background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: var(--space-5);
-      min-height: 460px;
-    }
-
-    .detail-meta {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: var(--space-3);
-      padding: var(--space-3) var(--space-4);
-      background: var(--bg-canvas);
-      border: 1px solid var(--border);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
-      margin-bottom: var(--space-5);
+      padding: var(--sp-6);
+      min-height: 440px;
     }
 
-    .detail-meta-label {
-      font-size: 11.5px;
+    .dossier-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: var(--sp-3);
+      padding: var(--sp-4);
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--sp-5);
+    }
+
+    .meta-k {
+      display: block;
+      font-size: 0.75rem;
       color: var(--ink-muted);
     }
 
-    .detail-meta-val {
+    .meta-v {
       font-family: var(--font-mono);
-      font-size: 13px;
+      font-size: 0.85rem;
       font-weight: 600;
-      color: var(--ink-primary);
+      word-break: break-all;
     }
 
     .transcript {
       display: flex;
       flex-direction: column;
-      gap: var(--space-3);
+      gap: var(--sp-3);
+      max-width: 68ch;
     }
 
     .turn {
-      padding: var(--space-3) var(--space-4);
+      padding: var(--sp-3) var(--sp-4);
       border-radius: var(--radius-sm);
-      border: 1px solid var(--border);
-      max-width: 78ch;
-    }
-
-    .turn-usuario {
-      background: var(--bg-surface);
-      border-left: 3px solid var(--accent);
-      align-self: flex-end;
-      width: 92%;
+      border: 1px solid var(--border-hairline);
     }
 
     .turn-agente {
+      background: var(--bg-surface);
+      border-left: 3px solid var(--bg-scoreboard);
+    }
+
+    .turn-usuario {
       background: var(--bg-canvas);
-      border-left: 3px solid var(--ink-primary);
-      align-self: flex-start;
-      width: 92%;
+      border-left: 3px solid var(--accent-rioja);
     }
 
     .turn-head {
       display: flex;
       justify-content: space-between;
-      font-size: 11.5px;
+      align-items: center;
+      margin-bottom: var(--sp-1);
+      font-size: 0.78rem;
       color: var(--ink-muted);
-      margin-bottom: 4px;
+    }
+
+    .turn-role { font-weight: 700; color: var(--ink-primary); }
+    .turn-time { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .turn-body { margin: 0; font-size: 0.9375rem; }
+
+    .rgpd-mask {
+      background: var(--status-warn-bg);
+      color: var(--status-warn);
       font-family: var(--font-mono);
+      font-size: 0.82em;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 3px;
+      border: 1px solid #F5CBB1;
     }
 
-    .turn-text {
-      font-size: 14px;
-      color: var(--ink-primary);
-      white-space: pre-wrap;
-    }
-
-    /* --- Tabla de Valoraciones --- */
-    .table-wrap {
-      overflow-x: auto;
+    /* --- VALORACIONES TABLE --- */
+    .score-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-6);
+      padding: var(--sp-4) var(--sp-5);
       background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      margin-bottom: var(--sp-5);
+      flex-wrap: wrap;
+    }
+
+    .dist-bars {
+      display: flex;
+      gap: var(--sp-4);
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+    }
+
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 13.5px;
+      min-width: 720px;
     }
 
     th {
       text-align: left;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--ink-secondary);
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border-hairline);
       background: var(--bg-canvas);
-      border-bottom: 1px solid var(--border);
-      padding: 12px 16px;
-      white-space: nowrap;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--ink-muted);
     }
 
     td {
-      padding: 14px 16px;
-      border-bottom: 1px solid var(--border);
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border-hairline);
       vertical-align: top;
+      font-size: 0.9rem;
     }
 
-    tr:last-child td { border-bottom: none; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: #FAF9F5; }
 
-    .score-chip {
+    .score-pill {
+      display: inline-block;
       font-family: var(--font-mono);
       font-weight: 600;
-      font-size: 13px;
-      padding: 3px 8px;
-      border-radius: var(--radius-sm);
-      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 3px;
+      font-variant-numeric: tabular-nums;
     }
 
-    /* --- Editor Markdown --- */
-    .kb-layout {
+    .score-high { background: var(--status-ok-bg); color: var(--status-ok); }
+    .score-mid { background: var(--status-warn-bg); color: var(--status-warn); }
+    .score-low { background: var(--status-err-bg); color: var(--status-err); }
+
+    /* --- CONOCIMIENTO WORKBENCH --- */
+    .kb-grid {
       display: grid;
-      grid-template-columns: 310px 1fr;
-      gap: var(--space-4);
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: var(--sp-5);
       align-items: start;
     }
 
-    .kb-item {
-      width: 100%;
-      text-align: left;
-      background: transparent;
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
-      cursor: pointer;
-      font-family: var(--font-sans);
-      transition: background 150ms ease;
-    }
-
-    .kb-item:last-child { border-bottom: none; }
-    .kb-item:hover { background: var(--bg-canvas); }
-    .kb-item.selected {
-      background: var(--accent-soft);
-      box-shadow: inset 3px 0 0 var(--accent);
-    }
-
-    .kb-filename {
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--ink-primary);
-      word-break: break-all;
-    }
-
-    .kb-meta {
-      font-size: 11.5px;
-      color: var(--ink-muted);
-      margin-top: 4px;
-      font-family: var(--font-mono);
-    }
-
-    .md-editor {
-      width: 100%;
-      min-height: 520px;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.6;
-      padding: var(--space-4);
-      border: 1px solid var(--border-strong);
+    .file-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
       border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+
+    .file-btn {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid var(--border-hairline);
+      border-left: 3px solid transparent;
+      background: transparent;
+      padding: var(--sp-3) var(--sp-4);
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: background var(--transition);
+    }
+
+    .file-btn:last-child { border-bottom: 0; }
+    .file-btn:hover { background: var(--bg-canvas); }
+    .file-btn.selected {
+      background: var(--accent-rioja-soft);
+      border-left-color: var(--accent-rioja);
+    }
+
+    .file-name {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .file-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+    }
+
+    .editor-shell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .editor-toolbar {
+      padding: var(--sp-3) var(--sp-4);
+      border-bottom: 1px solid var(--border-hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-3);
+      flex-wrap: wrap;
       background: var(--bg-canvas);
-      color: var(--ink-primary);
+    }
+
+    .editor-filename {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: 0.875rem;
+    }
+
+    .editor-textarea {
+      width: 100%;
+      min-height: 56vh;
+      border: 0;
+      padding: var(--sp-5);
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      line-height: 1.6;
       resize: vertical;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
     }
 
+    .editor-footer {
+      padding: var(--sp-2) var(--sp-4);
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+    }
+
+    /* --- EMPTY & TOAST --- */
     .empty-state {
-      padding: var(--space-8) var(--space-5);
+      padding: var(--sp-8) var(--sp-5);
       text-align: center;
-      color: var(--ink-secondary);
-      font-size: 14px;
+      color: var(--ink-muted);
+      max-width: 48ch;
+      margin: 0 auto;
     }
 
-    /* --- Toast de notificaciones --- */
+    .empty-state strong {
+      display: block;
+      color: var(--ink-primary);
+      margin-bottom: var(--sp-1);
+    }
+
     .toast {
       position: fixed;
-      right: var(--space-6);
-      bottom: var(--space-6);
-      z-index: 50;
-      background: var(--ink-primary);
-      color: #FFFFFF;
-      padding: 12px 18px;
+      right: var(--sp-6);
+      bottom: var(--sp-6);
+      background: var(--bg-scoreboard);
+      color: var(--ink-on-dark);
+      padding: var(--sp-3) var(--sp-4);
+      border-left: 3px solid var(--accent-rioja);
       border-radius: var(--radius-sm);
-      font-size: 13.5px;
-      font-weight: 500;
-      box-shadow: 0 10px 25px rgba(22, 26, 29, 0.18);
+      font-size: 0.875rem;
+      box-shadow: 0 8px 24px rgba(19, 23, 26, 0.22);
       opacity: 0;
-      transform: translateY(8px);
       pointer-events: none;
-      transition: opacity 200ms ease, transform 200ms ease;
+      transform: translateY(8px);
+      transition: opacity var(--transition), transform var(--transition);
+      z-index: 50;
+      max-width: 380px;
     }
 
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0);
+    .toast.visible { opacity: 1; transform: translateY(0); }
+    .toast.ok { border-left-color: #22C55E; }
+    .toast.err { border-left-color: #EF4444; }
+
+    /* --- RESPONSIVE --- */
+    @media (max-width: 1080px) {
+      .charts-grid { grid-template-columns: 1fr; }
+      .master-detail { grid-template-columns: 1fr; }
+      .session-list { max-height: 300px; }
+      .kb-grid { grid-template-columns: 1fr; }
     }
 
-    /* --- Responsive --- */
-    @media (max-width: 1024px) {
-      .kpi-grid,
-      .charts-grid,
-      .split-layout,
-      .kb-layout {
-        grid-template-columns: 1fr;
+    @media (max-width: 860px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .civic-rail {
+        position: static;
+        height: auto;
+        border-right: 0;
+        border-bottom: 1px solid var(--border-hairline);
+        padding: var(--sp-4);
       }
-      .session-list { max-height: 360px; }
-    }
-
-    @media (max-width: 640px) {
-      .shell { padding: var(--space-4); }
-      .topbar-inner { padding: var(--space-2) var(--space-4); }
-      .metrics-strip { grid-template-columns: 1fr; }
-      .view-title { font-size: 20px; }
+      .brand {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 0 var(--sp-3);
+        margin-bottom: var(--sp-3);
+      }
+      .brand-bar { display: none; }
+      .rail-nav {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: var(--sp-1);
+      }
+      .nav-btn { width: auto; white-space: nowrap; gap: var(--sp-2); }
+      .rail-footer {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: var(--sp-3);
+        margin-top: var(--sp-3);
+      }
+      .workspace { padding: var(--sp-5) var(--sp-4); }
+      .scoreboard { grid-template-columns: 1fr; }
+      .scoreboard-primary {
+        border-right: 0;
+        border-bottom: 1px solid var(--border-dark);
+      }
+      .tool-row { grid-template-columns: 1fr 48px; }
+      .tool-track { grid-column: 1 / -1; order: 3; }
     }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
+  <div class="app-shell">
+    <aside class="civic-rail" aria-label="Navegación principal">
       <div class="brand">
-        <div class="brand-mark">LD</div>
         <div>
-          <div class="brand-title">Logroño Deporte</div>
-          <div class="brand-sub">Observabilidad y gestión del asistente de voz</div>
+          <div class="brand-bar" aria-hidden="true"></div>
+          <h1 class="brand-name">Logroño Deporte</h1>
+          <p class="brand-sub">Consola de voz municipal</p>
         </div>
       </div>
 
-      <nav class="nav-tabs" role="tablist" aria-label="Secciones del panel">
-        <button class="nav-tab active" data-view="resumen" role="tab" aria-selected="true">Resumen y KPIs</button>
-        <button class="nav-tab" data-view="llamadas" role="tab" aria-selected="false">Llamadas</button>
-        <button class="nav-tab" data-view="valoraciones" role="tab" aria-selected="false">Valoraciones</button>
-        <button class="nav-tab" data-view="conocimiento" role="tab" aria-selected="false">Base de conocimiento</button>
+      <nav class="rail-nav" role="tablist" aria-label="Secciones del panel">
+        <button class="nav-btn active" data-view="resumen" role="tab" aria-selected="true">
+          <span>Resumen</span>
+          <span class="nav-count" id="navPendientes" hidden>0</span>
+        </button>
+        <button class="nav-btn" data-view="llamadas" role="tab" aria-selected="false">
+          <span>Llamadas</span>
+          <span class="nav-count" id="navLlamadas">0</span>
+        </button>
+        <button class="nav-btn" data-view="valoraciones" role="tab" aria-selected="false">
+          <span>Valoraciones</span>
+          <span class="nav-count" id="navValoraciones">0</span>
+        </button>
+        <button class="nav-btn" data-view="conocimiento" role="tab" aria-selected="false">
+          <span>Base de conocimiento</span>
+          <span class="nav-count" id="navDocs">5</span>
+        </button>
       </nav>
-    </div>
-  </header>
 
-  <main class="shell">
-    <!-- VISTA 1: RESUMEN Y KPIS -->
-    <section id="view-resumen" class="view active">
-      <div class="view-header">
-        <div>
-          <h1 class="view-title">Estado del servicio telefónico</h1>
-          <p class="view-desc">Indicadores de resolución, temas más consultados y satisfacción ciudadana con anonimización RGPD aplicada.</p>
-        </div>
-        <div class="actions-row">
-          <button id="btn-batch" class="btn btn-primary" onclick="ejecutarAnalitica(false)">Analizar llamadas pendientes</button>
-          <button id="btn-batch-force" class="btn" onclick="ejecutarAnalitica(true)">Reprocesar todo con IA</button>
-        </div>
+      <div class="rail-footer">
+        <a class="rail-link" href="/llamar" target="_blank" rel="noopener">
+          <span>Abrir teléfono web</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+        <div class="rail-meta">RGPD activo · 35 centros</div>
       </div>
+    </aside>
 
-      <div class="kpi-grid">
-        <article class="hero-kpi">
+    <main class="workspace">
+      <!-- VISTA 1: RESUMEN -->
+      <section id="view-resumen" class="view-panel active" role="tabpanel">
+        <div class="view-header">
           <div>
-            <div class="hero-label">Tasa de resolución (llamadas con consulta)</div>
-            <div id="kpi-resolucion" class="hero-value">--%</div>
-            <div class="hero-bar"><div id="kpi-resolucion-bar" class="hero-bar-fill"></div></div>
+            <h2 class="view-title">Estado del servicio de voz</h2>
+            <p class="view-desc">Indicadores de resolución, tráfico temático y satisfacción ciudadana anonimizada.</p>
           </div>
-          <div class="hero-foot">
-            <span id="kpi-consultas">0 consultas efectivas</span>
-            <span id="kpi-abandonos">0 abandonos en saludo</span>
+          <div class="actions-row">
+            <button class="btn" id="btnRecargarResumen">Actualizar datos</button>
+            <button class="btn btn-primary" id="btnAnalizarPendientes">Analizar pendientes</button>
           </div>
-        </article>
-
-        <div class="metrics-strip">
-          <article class="metric-card">
-            <span class="metric-label">Llamadas registradas</span>
-            <span id="kpi-total" class="metric-value">0</span>
-            <span id="kpi-pendientes" class="metric-note">0 pendientes de análisis</span>
-          </article>
-          <article class="metric-card">
-            <span class="metric-label">Duración media</span>
-            <span id="kpi-duracion" class="metric-value">0 s</span>
-            <span class="metric-note">Promedio por sesión de voz</span>
-          </article>
-          <article class="metric-card">
-            <span class="metric-label">Satisfacción ciudadana</span>
-            <span id="kpi-nota" class="metric-value">-- / 5</span>
-            <span id="kpi-total-val" class="metric-note">0 encuestas recibidas</span>
-          </article>
-          <article class="metric-card">
-            <span class="metric-label">Fricciones detectadas</span>
-            <span id="kpi-friccion" class="metric-value">0</span>
-            <span class="metric-note">Correcciones de DNI o voz</span>
-          </article>
-        </div>
-      </div>
-
-      <div class="charts-grid">
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Distribución por tema consultado</h2>
-            <span class="panel-meta">Clasificación Gemini Flash</span>
-          </div>
-          <div id="chart-categorias" class="chart-box"></div>
         </div>
 
-        <div class="panel">
-          <div class="panel-head">
-            <h2 class="panel-title">Satisfacción por instalación</h2>
-            <span class="panel-meta">Escala 1 a 5</span>
-          </div>
-          <div id="chart-satisfaccion" class="chart-box"></div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <div class="panel-head">
-          <h2 class="panel-title">Herramientas invocadas por el agente</h2>
-          <span class="panel-meta">Function Calling en vivo</span>
-        </div>
-        <div id="tools-grid" class="tools-list"></div>
-      </div>
-    </section>
-
-    <!-- VISTA 2: LLAMADAS ANONIMIZADAS -->
-    <section id="view-llamadas" class="view">
-      <div class="view-header">
-        <div>
-          <h1 class="view-title">Registro de llamadas anonimizadas</h1>
-          <p class="view-desc">Transcripciones depuradas bajo RGPD: los DNIs, teléfonos y correos personales se sustituyen automáticamente antes de guardarse.</p>
-        </div>
-      </div>
-
-      <div class="filters-bar">
-        <select id="filtro-categoria" onchange="cargarSesiones()">
-          <option value="">Todas las categorías</option>
-          <option value="Tarifas y Abonos">Tarifas y Abonos</option>
-          <option value="Reservas y Localizador">Reservas y Localizador</option>
-          <option value="Actividades e Inscripciones">Actividades e Inscripciones</option>
-          <option value="Instalaciones y Aforos">Instalaciones y Aforos</option>
-          <option value="Trámites y Oficinas">Trámites y Oficinas</option>
-          <option value="Cursos por DNI y Valoraciones">Cursos por DNI y Valoraciones</option>
-          <option value="Llamada sin consulta">Llamada sin consulta</option>
-        </select>
-
-        <label class="check-label">
-          <input type="checkbox" id="filtro-friccion" onchange="cargarSesiones()" />
-          Solo con fricción detectada
-        </label>
-
-        <label class="check-label">
-          <input type="checkbox" id="filtro-no-resueltas" onchange="cargarSesiones()" />
-          Solo no resueltas
-        </label>
-      </div>
-
-      <div class="split-layout">
-        <div id="lista-sesiones" class="session-list"></div>
-        <div id="detalle-sesion" class="detail-box">
-          <div class="empty-state">Selecciona una llamada de la lista para inspeccionar su transcripción anonimizada y el diagnóstico de la IA.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- VISTA 3: VALORACIONES -->
-    <section id="view-valoraciones" class="view">
-      <div class="view-header">
-        <div>
-          <h1 class="view-title">Encuestas de satisfacción ciudadana</h1>
-          <p class="view-desc">Opiniones recogidas por voz al finalizar las consultas, vinculadas a la huella anónima del abonado cuando se verificó su DNI.</p>
-        </div>
-      </div>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Fecha</th>
-              <th>Nota</th>
-              <th>Instalación / Actividad</th>
-              <th>Comentario (RGPD)</th>
-              <th>Abonado (Hash)</th>
-              <th>API oficial</th>
-            </tr>
-          </thead>
-          <tbody id="tabla-valoraciones"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <!-- VISTA 4: BASE DE CONOCIMIENTO (.md) -->
-    <section id="view-conocimiento" class="view">
-      <div class="view-header">
-        <div>
-          <h1 class="view-title">Base de conocimiento local (Markdown)</h1>
-          <p class="view-desc">Edita directamente los 5 archivos temáticos que el agente consulta en menos de 1 ms o sincronízalos de nuevo desde logronodeporte.es.</p>
-        </div>
-        <div class="actions-row">
-          <button id="btn-sync-web" class="btn" onclick="sincronizarWeb()">Sincronizar desde logronodeporte.es</button>
-        </div>
-      </div>
-
-      <div class="kb-layout">
-        <div id="lista-md" class="session-list"></div>
-
-        <div class="panel">
-          <div class="panel-head">
+        <section class="scoreboard" aria-label="Marcador principal">
+          <div class="scoreboard-primary">
             <div>
-              <h2 id="editor-titulo" class="panel-title">Selecciona un archivo Markdown</h2>
-              <span id="editor-estado" class="panel-meta">Sin archivo abierto</span>
+              <p class="scoreboard-label">Tasa de resolución efectiva</p>
+              <div class="scoreboard-figure" id="kpiResolucion">—</div>
+              <p class="scoreboard-sub" id="kpiResolucionDetalle">Cargando sesiones registradas…</p>
             </div>
-            <button id="btn-guardar-md" class="btn btn-primary" onclick="guardarArchivoMd()" disabled>Guardar cambios</button>
           </div>
-          <textarea id="editor-md" class="md-editor" placeholder="El contenido del archivo seleccionado aparecerá aquí..." disabled></textarea>
+
+          <div class="scoreboard-ledger">
+            <div class="ledger-cell">
+              <span class="scoreboard-label">Llamadas totales</span>
+              <span class="ledger-val" id="kpiTotal">—</span>
+              <span class="ledger-note" id="kpiAbandonos">—</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="scoreboard-label">Duración media</span>
+              <span class="ledger-val" id="kpiDuracion">—</span>
+              <span class="ledger-note">Por sesión completa</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="scoreboard-label">Fricciones detectadas</span>
+              <span class="ledger-val" id="kpiFriccion">—</span>
+              <span class="ledger-note">Errores de voz o DNI</span>
+            </div>
+            <div class="ledger-cell">
+              <span class="scoreboard-label">Satisfacción ciudadana</span>
+              <span class="ledger-val" id="kpiNota">—</span>
+              <span class="ledger-note" id="kpiNumVal">—</span>
+            </div>
+          </div>
+
+          <div class="scoreboard-bar">
+            <span class="scoreboard-bar-status" id="statusPendientes">Comprobando cola de análisis…</span>
+            <button class="btn btn-ghost-dark" id="btnReanalizarTodo">Reprocesar historial completo</button>
+          </div>
+        </section>
+
+        <div class="charts-grid">
+          <article class="sheet">
+            <div class="sheet-head">
+              <h3 class="sheet-title">Consultas por categoría</h3>
+              <span class="sheet-meta">Clasificación IA</span>
+            </div>
+            <div id="chartCategorias" class="chart-box"></div>
+          </article>
+
+          <article class="sheet">
+            <div class="sheet-head">
+              <h3 class="sheet-title">Nota media por centro</h3>
+              <span class="sheet-meta">Escala 1 a 5</span>
+            </div>
+            <div id="chartSatisfaccion" class="chart-box"></div>
+          </article>
         </div>
-      </div>
-    </section>
-  </main>
+
+        <article class="sheet">
+          <div class="sheet-head">
+            <h3 class="sheet-title">Herramientas invocadas por el asistente</h3>
+            <span class="sheet-meta" id="metaHerramientas">0 llamadas a funciones</span>
+          </div>
+          <div id="toolList" class="tool-list"></div>
+        </article>
+      </section>
+
+      <!-- VISTA 2: LLAMADAS -->
+      <section id="view-llamadas" class="view-panel" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Registro de llamadas</h2>
+            <p class="view-desc">Transcripciones con enmascaramiento RGPD previo a su guardado en base de datos.</p>
+          </div>
+        </div>
+
+        <div class="filter-strip">
+          <select id="filterCategoria" class="select-input" aria-label="Filtrar por categoría">
+            <option value="">Todas las categorías</option>
+          </select>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkFriccion" />
+            <span>Solo con fricción</span>
+          </label>
+          <label class="toggle-chip">
+            <input type="checkbox" id="chkNoResueltas" />
+            <span>Solo no resueltas</span>
+          </label>
+          <button class="btn" id="btnLimpiarFiltros">Limpiar filtros</button>
+        </div>
+
+        <div class="master-detail">
+          <div class="session-list" id="sessionList" aria-label="Lista de sesiones"></div>
+          <article class="dossier" id="sessionDetail">
+            <div class="empty-state">
+              <strong>Selecciona una llamada</strong>
+              Elige cualquier sesión del listado para inspeccionar su transcripción anonimizada y las herramientas ejecutadas.
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- VISTA 3: VALORACIONES -->
+      <section id="view-valoraciones" class="view-panel" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Valoraciones de usuarios</h2>
+            <p class="view-desc">Encuestas recogidas por voz, vinculadas al centro y actividad con identificador anónimo.</p>
+          </div>
+          <button class="btn" id="btnRecargarValoraciones">Actualizar valoraciones</button>
+        </div>
+
+        <div class="score-summary">
+          <div>
+            <strong id="valResumenTitulo">—</strong>
+            <span class="sheet-meta" id="valResumenSub"></span>
+          </div>
+          <div class="dist-bars" id="valDistribucion"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Nota</th>
+                <th>Instalación y actividad</th>
+                <th>Comentario anonimizado</th>
+                <th>Abonado</th>
+                <th>Fecha</th>
+                <th>Destino</th>
+              </tr>
+            </thead>
+            <tbody id="valoracionesBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- VISTA 4: BASE DE CONOCIMIENTO -->
+      <section id="view-conocimiento" class="view-panel" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Base de conocimiento oficial</h2>
+            <p class="view-desc">Documentos Markdown locales que el agente consulta en menos de 1 ms para evitar alucinaciones.</p>
+          </div>
+          <button class="btn" id="btnSincronizarWeb">Sincronizar desde logronodeporte.es</button>
+        </div>
+
+        <div class="kb-grid">
+          <div class="file-list" id="kbFileList" aria-label="Archivos Markdown"></div>
+
+          <div class="editor-shell">
+            <div class="editor-toolbar">
+              <div>
+                <span class="editor-filename" id="editorFilename">Ningún archivo abierto</span>
+                <span class="badge" id="editorState" style="margin-left:8px;">Sincronizado</span>
+              </div>
+              <div class="actions-row">
+                <button class="btn" id="btnRevertirMd" disabled>Descartar cambios</button>
+                <button class="btn btn-primary" id="btnGuardarMd" disabled>Guardar cambios</button>
+              </div>
+            </div>
+            <textarea id="mdEditor" class="editor-textarea" spellcheck="false" placeholder="Selecciona un documento Markdown de la izquierda para editar su contenido…"></textarea>
+            <div class="editor-footer">
+              <span id="editorStats">0 líneas · 0 caracteres</span>
+              <span>Atajo: Ctrl + S para guardar</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
-    const estado = {
-      sesiones: [],
-      sesionActivaId: null,
-      archivoMdActivo: null,
-      mdSinGuardar: false,
+    const TOOL_LABELS = {
+      consultar_web_logrono_deporte: "Base documental y web oficial",
+      obtener_ubicacion_instalacion: "Ubicación y paradas de autobús",
+      obtener_info_instalacion: "Información y horarios de centro",
+      buscar_actividad_deportiva: "Buscador de actividades",
+      consultar_ocupacion_gimnasios: "Aforo de gimnasios en directo",
+      consultar_cursos_abonado: "Consulta de cursos por DNI",
+      registrar_valoracion: "Registro de valoración",
+      finalizar_llamada: "Cierre de llamada"
     };
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+    const state = {
+      activeView: "resumen",
+      sesiones: [],
+      selectedSessionId: null,
+      categoriesLoaded: false,
+      activeFile: null,
+      originalMd: "",
+      isDirty: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
     }
 
-    function resaltarRgpd(texto) {
-      return escapeHtml(texto).replace(
-        /\[(DNI_PROTEGIDO|TELEFONO_PROTEGIDO|EMAIL_PROTEGIDO)\]/g,
-        '<span class="rgpd-mask">[$1]</span>'
+    function highlightRgpd(str) {
+      return esc(str).replace(
+        /\[(DNI|TELEFONO|EMAIL|IBAN)_PROTEGIDO\]/g,
+        '<mark class="rgpd-mask">[$1_PROTEGIDO]</mark>'
       );
     }
 
-    function formatearFecha(iso) {
-      if (!iso) return '—';
-      return iso.replace('T', ' ').slice(0, 16);
+    function fmtFecha(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      return d.toLocaleString("es-ES", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit"
+      });
     }
 
-    function mostrarToast(mensaje) {
-      const el = document.getElementById('toast');
-      el.textContent = mensaje;
-      el.classList.add('show');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove('show'), 3600);
+    function fmtDuracion(seg) {
+      const s = Math.round(Number(seg || 0));
+      if (s < 60) return `${s} s`;
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}m ${String(r).padStart(2, "0")}s`;
     }
 
-    /* --- Navegación por pestañas --- */
-    document.querySelectorAll('.nav-tab').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const vista = btn.dataset.view;
-        document.querySelectorAll('.nav-tab').forEach((b) => {
-          b.classList.toggle('active', b === btn);
-          b.setAttribute('aria-selected', b === btn ? 'true' : 'false');
+    let toastTimer = null;
+    function showToast(msg, tone = "ok") {
+      const el = $("toast");
+      el.textContent = msg;
+      el.className = `toast visible ${tone}`;
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("visible"), 3600);
+    }
+
+    async function apiJson(url, opts = {}) {
+      const resp = await fetch(url, opts);
+      if (!resp.ok) {
+        let detail = `Error HTTP ${resp.status}`;
+        try {
+          const err = await resp.json();
+          if (err.detail) detail = err.detail;
+        } catch (_) {}
+        throw new Error(detail);
+      }
+      return resp.json();
+    }
+
+    /* --- NAVIGATION --- */
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.view;
+        state.activeView = view;
+        document.querySelectorAll(".nav-btn").forEach((b) => {
+          const active = b.dataset.view === view;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
         });
-        document.querySelectorAll('.view').forEach((v) => {
-          v.classList.toggle('active', v.id === `view-${vista}`);
+        document.querySelectorAll(".view-panel").forEach((p) => {
+          p.classList.toggle("active", p.id === `view-${view}`);
         });
 
-        if (vista === 'resumen') cargarResumen();
-        if (vista === 'llamadas') cargarSesiones();
-        if (vista === 'valoraciones') cargarValoraciones();
-        if (vista === 'conocimiento') cargarArchivosMd();
+        if (view === "resumen") loadResumen();
+        if (view === "llamadas") loadSesiones();
+        if (view === "valoraciones") loadValoraciones();
+        if (view === "conocimiento") loadConocimiento();
       });
     });
 
-    /* --- VISTA 1: RESUMEN Y GRÁFICAS --- */
-    async function cargarResumen() {
-      const res = await fetch('/api/resumen');
-      const data = await res.json();
-      const k = data.kpis;
+    /* --- VISTA 1: RESUMEN --- */
+    async function loadResumen() {
+      try {
+        const data = await apiJson("/api/resumen");
+        const k = data.kpis;
 
-      document.getElementById('kpi-resolucion').textContent = `${k.tasa_resolucion}%`;
-      document.getElementById('kpi-resolucion-bar').style.width = `${Math.min(k.tasa_resolucion, 100)}%`;
-      document.getElementById('kpi-consultas').textContent = `${k.llamadas_con_consulta} consultas efectivas`;
-      document.getElementById('kpi-abandonos').textContent = `${k.abandonos_iniciales} abandonos en saludo`;
+        $("kpiResolucion").textContent = `${k.tasa_resolucion.toFixed(1).replace(".", ",")} %`;
+        $("kpiResolucionDetalle").textContent =
+          `Sobre ${k.llamadas_con_consulta} consultas analizadas (excluye ${k.abandonos_iniciales} abandonos iniciales)`;
 
-      document.getElementById('kpi-total').textContent = k.total_llamadas;
-      document.getElementById('kpi-pendientes').textContent = `${k.pendientes_analisis} pendientes de análisis`;
-      document.getElementById('kpi-duracion').textContent = `${k.duracion_media_seg} s`;
-      document.getElementById('kpi-nota').textContent = k.total_valoraciones ? `${k.nota_media} / 5` : '— / 5';
-      document.getElementById('kpi-total-val').textContent = `${k.total_valoraciones} encuestas recibidas`;
-      document.getElementById('kpi-friccion').textContent = k.llamadas_con_friccion;
+        $("kpiTotal").textContent = k.total_llamadas;
+        $("kpiAbandonos").textContent = `${k.llamadas_con_consulta} con consulta · ${k.abandonos_iniciales} sin consulta`;
+        $("kpiDuracion").textContent = fmtDuracion(k.duracion_media_seg);
+        $("kpiFriccion").textContent = k.llamadas_con_friccion;
+        $("kpiNota").textContent = k.total_valoraciones ? `${k.nota_media.toFixed(1).replace(".", ",")} / 5` : "—";
+        $("kpiNumVal").textContent = `${k.total_valoraciones} valoraciones registradas`;
 
-      // Gráfica 1: Categorías (Highcharts)
-      Highcharts.chart('chart-categorias', {
-        chart: { type: 'bar', backgroundColor: 'transparent', style: { fontFamily: 'Plus Jakarta Sans, sans-serif' } },
-        title: { text: null },
-        xAxis: {
-          categories: data.por_categoria.map((c) => c.categoria),
-          lineColor: '#E2E0D8',
-          labels: { style: { color: '#161A1D', fontSize: '12px' } }
-        },
-        yAxis: {
-          min: 0,
-          allowDecimals: false,
-          title: { text: null },
-          gridLineColor: '#EFECE5'
-        },
-        legend: { enabled: false },
-        credits: { enabled: false },
-        plotOptions: {
-          bar: {
-            borderRadius: 4,
-            color: '#B8292F',
-            dataLabels: { enabled: true, style: { fontFamily: 'IBM Plex Mono, monospace', fontWeight: '600', textOutline: 'none' } }
-          }
-        },
-        series: [{ name: 'Llamadas', data: data.por_categoria.map((c) => c.total) }]
-      });
+        $("navLlamadas").textContent = k.total_llamadas;
+        $("navValoraciones").textContent = k.total_valoraciones;
+        const badgePend = $("navPendientes");
+        badgePend.textContent = k.pendientes_analisis;
+        badgePend.hidden = k.pendientes_analisis === 0;
 
-      // Gráfica 2: Satisfacción por instalación (Highcharts)
-      const sat = data.satisfaccion_instalaciones;
-      if (sat.length === 0) {
-        document.getElementById('chart-satisfaccion').innerHTML = '<div class="empty-state">Aún no hay valoraciones registradas por instalación.</div>';
+        $("statusPendientes").textContent = k.pendientes_analisis > 0
+          ? `${k.pendientes_analisis} sesiones pendientes de clasificación analítica`
+          : "Todas las sesiones registradas están analizadas";
+
+        if (!state.categoriesLoaded && data.por_categoria.length) {
+          const sel = $("filterCategoria");
+          const current = sel.value;
+          sel.innerHTML = '<option value="">Todas las categorías</option>' +
+            data.por_categoria.map((c) => `<option value="${esc(c.categoria)}">${esc(c.categoria)} (${c.total})</option>`).join("");
+          sel.value = current;
+          state.categoriesLoaded = true;
+        }
+
+        renderCharts(data);
+        renderTools(data.herramientas_mas_usadas);
+      } catch (err) {
+        showToast(`No se pudo cargar el resumen: ${err.message}`, "err");
+      }
+    }
+
+    function renderCharts(data) {
+      const commonStyle = { fontFamily: '"Bricolage Grotesque", sans-serif', color: "#13171A" };
+
+      if (!data.por_categoria.length) {
+        $("chartCategorias").innerHTML = '<div class="empty-state"><strong>Sin datos todavía</strong>Realiza una llamada de prueba para ver la distribución por temas.</div>';
       } else {
-        Highcharts.chart('chart-satisfaccion', {
-          chart: { type: 'column', backgroundColor: 'transparent', style: { fontFamily: 'Plus Jakarta Sans, sans-serif' } },
+        Highcharts.chart("chartCategorias", {
+          chart: { type: "bar", backgroundColor: "transparent", style: commonStyle, marginLeft: 160 },
           title: { text: null },
+          credits: { enabled: false },
+          legend: { enabled: false },
           xAxis: {
-            categories: sat.map((s) => s.instalacion),
-            lineColor: '#E2E0D8',
-            labels: { style: { color: '#161A1D', fontSize: '12px' } }
+            categories: data.por_categoria.map((c) => c.categoria),
+            lineColor: "#DDD9CE",
+            tickLength: 0,
+            labels: { style: { color: "#13171A", fontSize: "12px", fontWeight: "500" } }
+          },
+          yAxis: {
+            min: 0,
+            allowDecimals: false,
+            title: { text: null },
+            gridLineColor: "#EAE7DF",
+            labels: { style: { fontFamily: '"JetBrains Mono", monospace', color: "#525960", fontSize: "11px" } }
+          },
+          tooltip: {
+            backgroundColor: "#13171A",
+            borderWidth: 0,
+            style: { color: "#F7F6F2", fontFamily: '"JetBrains Mono", monospace', fontSize: "12px" },
+            pointFormat: "<b>{point.y}</b> llamadas"
+          },
+          plotOptions: { bar: { borderRadius: 2, pointWidth: 16 } },
+          series: [{
+            name: "Llamadas",
+            data: data.por_categoria.map((c, idx) => ({
+              y: c.total,
+              color: idx === 0 ? "#A61C28" : "#13171A"
+            }))
+          }]
+        });
+      }
+
+      if (!data.satisfaccion_instalaciones.length) {
+        $("chartSatisfaccion").innerHTML = '<div class="empty-state"><strong>Sin valoraciones por centro</strong>Cuando un abonado deje una puntuación del 1 al 5 aparecerá aquí.</div>';
+      } else {
+        Highcharts.chart("chartSatisfaccion", {
+          chart: { type: "column", backgroundColor: "transparent", style: commonStyle },
+          title: { text: null },
+          credits: { enabled: false },
+          legend: { enabled: false },
+          xAxis: {
+            categories: data.satisfaccion_instalaciones.map((s) => s.instalacion),
+            lineColor: "#DDD9CE",
+            labels: { style: { color: "#13171A", fontSize: "12px" } }
           },
           yAxis: {
             min: 0,
             max: 5,
             tickInterval: 1,
-            title: { text: 'Nota media' },
-            gridLineColor: '#EFECE5'
+            title: { text: null },
+            gridLineColor: "#EAE7DF",
+            labels: { style: { fontFamily: '"JetBrains Mono", monospace', color: "#525960", fontSize: "11px" } }
           },
-          legend: { enabled: false },
-          credits: { enabled: false },
           tooltip: {
-            pointFormat: 'Nota media: <b>{point.y}/5</b>'
+            backgroundColor: "#13171A",
+            borderWidth: 0,
+            style: { color: "#F7F6F2", fontFamily: '"JetBrains Mono", monospace', fontSize: "12px" },
+            pointFormat: "Nota media: <b>{point.y}/5</b> ({point.total} encuestas)"
           },
-          plotOptions: {
-            column: {
-              borderRadius: 4,
-              color: '#1E7A4C',
-              dataLabels: { enabled: true, format: '{y}/5', style: { fontFamily: 'IBM Plex Mono, monospace', fontWeight: '600', textOutline: 'none' } }
-            }
-          },
-          series: [{ name: 'Nota media', data: sat.map((s) => s.media) }]
+          plotOptions: { column: { borderRadius: 2, maxPointWidth: 42 } },
+          series: [{
+            name: "Nota media",
+            data: data.satisfaccion_instalaciones.map((s) => ({
+              y: s.media,
+              total: s.total,
+              color: s.media >= 4 ? "#166534" : (s.media >= 3 ? "#9A3412" : "#A61C28")
+            }))
+          }]
         });
       }
-
-      // Herramientas usadas
-      const toolsEl = document.getElementById('tools-grid');
-      if (!data.herramientas_mas_usadas.length) {
-        toolsEl.innerHTML = '<div class="empty-state">Todavía no se han invocado herramientas en las llamadas registradas.</div>';
-      } else {
-        toolsEl.innerHTML = data.herramientas_mas_usadas
-          .map((h) => `
-            <div class="tool-row">
-              <span class="tool-name">${escapeHtml(h.herramienta)}</span>
-              <span class="tool-count">${h.usos} ${h.usos === 1 ? 'uso' : 'usos'}</span>
-            </div>
-          `)
-          .join('');
-      }
     }
 
-    async function ejecutarAnalitica(forzar) {
-      const btn = document.getElementById(forzar ? 'btn-batch-force' : 'btn-batch');
-      const textoOriginal = btn.textContent;
-      btn.disabled = true;
-      btn.textContent = 'Analizando...';
-      try {
-        const res = await fetch(`/api/analitica/ejecutar?forzar=${forzar}`, { method: 'POST' });
-        const data = await res.json();
-        mostrarToast(data.mensaje || 'Análisis completado.');
-        await cargarResumen();
-      } catch (err) {
-        mostrarToast('No se pudo ejecutar el análisis. Revisa la consola del servidor.');
-      } finally {
-        btn.disabled = false;
-        btn.textContent = textoOriginal;
-      }
-    }
+    function renderTools(items) {
+      const totalUsos = items.reduce((acc, i) => acc + i.usos, 0);
+      $("metaHerramientas").textContent = `${totalUsos} invocaciones acumuladas`;
+      const container = $("toolList");
 
-    /* --- VISTA 2: LLAMADAS --- */
-    async function cargarSesiones() {
-      const cat = document.getElementById('filtro-categoria').value;
-      const fric = document.getElementById('filtro-friccion').checked;
-      const noRes = document.getElementById('filtro-no-resueltas').checked;
-
-      const params = new URLSearchParams();
-      if (cat) params.set('categoria', cat);
-      if (fric) params.set('solo_friccion', 'true');
-      if (noRes) params.set('solo_no_resueltas', 'true');
-
-      const res = await fetch(`/api/sesiones?${params.toString()}`);
-      estado.sesiones = await res.json();
-
-      const lista = document.getElementById('lista-sesiones');
-      if (!estado.sesiones.length) {
-        lista.innerHTML = '<div class="empty-state">Ninguna llamada coincide con los filtros activos.</div>';
-        document.getElementById('detalle-sesion').innerHTML = '<div class="empty-state">Prueba a quitar alguno de los filtros para ver las conversaciones.</div>';
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state"><strong>Sin herramientas registradas</strong>Todavía no se han invocado funciones del agente en las sesiones almacenadas.</div>';
         return;
       }
 
-      lista.innerHTML = estado.sesiones.map((s) => {
-        const ia = s.analitica_ia || {};
-        const activa = s.session_id === estado.sesionActivaId ? 'selected' : '';
-        const estadoPill = ia.resuelta
-          ? '<span class="pill pill-ok">Resuelta</span>'
-          : '<span class="pill pill-err">No resuelta</span>';
-        const fricPill = ia.friccion_detectada
-          ? '<span class="pill pill-warn">Fricción</span>'
-          : '';
-
+      const maxUsos = Math.max(...items.map((i) => i.usos), 1);
+      container.innerHTML = items.map((item) => {
+        const pct = Math.round((item.usos / maxUsos) * 100);
+        const label = TOOL_LABELS[item.herramienta] || item.herramienta;
         return `
-          <button class="session-item ${activa}" onclick="seleccionarSesion('${escapeHtml(s.session_id)}')">
-            <div class="session-top">
-              <span class="session-id">${escapeHtml(s.session_id)}</span>
-              <span class="session-date">${formatearFecha(s.fecha_inicio)}</span>
+          <div class="tool-row">
+            <div class="tool-name">
+              ${esc(label)}
+              <span class="tool-code">${esc(item.herramienta)}</span>
             </div>
-            <div class="session-intent">${escapeHtml(ia.intencion || ia.categoria_principal || 'Sin clasificar')}</div>
-            <div class="session-badges">
-              <span class="pill pill-neutral">${escapeHtml(ia.categoria_principal || 'Pendiente')}</span>
-              ${estadoPill}
-              ${fricPill}
+            <div class="tool-track" aria-hidden="true">
+              <div class="tool-fill" style="width:${pct}%"></div>
             </div>
-          </button>
-        `;
-      }).join('');
+            <div class="tool-count">${item.usos}</div>
+          </div>`;
+      }).join("");
+    }
 
-      if (!estado.sesionActivaId || !estado.sesiones.some((s) => s.session_id === estado.sesionActivaId)) {
-        seleccionarSesion(estado.sesiones[0].session_id);
+    async function runBatch(forzar) {
+      const b1 = $("btnAnalizarPendientes");
+      const b2 = $("btnReanalizarTodo");
+      b1.disabled = b2.disabled = true;
+      const origText = forzar ? b2.textContent : b1.textContent;
+      (forzar ? b2 : b1).textContent = "Analizando…";
+
+      try {
+        const res = await apiJson(`/api/analitica/ejecutar?forzar=${forzar}`, { method: "POST" });
+        showToast(res.mensaje || "Análisis completado", "ok");
+        state.categoriesLoaded = false;
+        await loadResumen();
+      } catch (err) {
+        showToast(`Error en el análisis: ${err.message}`, "err");
+      } finally {
+        b1.disabled = b2.disabled = false;
+        (forzar ? b2 : b1).textContent = origText;
       }
     }
 
-    function seleccionarSesion(sessionId) {
-      estado.sesionActivaId = sessionId;
-      const sesion = estado.sesiones.find((s) => s.session_id === sessionId);
-      if (!sesion) return;
+    $("btnRecargarResumen").addEventListener("click", loadResumen);
+    $("btnAnalizarPendientes").addEventListener("click", () => runBatch(false));
+    $("btnReanalizarTodo").addEventListener("click", () => runBatch(true));
 
-      document.querySelectorAll('.session-item').forEach((el) => {
-        el.classList.toggle('selected', el.textContent.includes(sessionId));
+    /* --- VISTA 2: LLAMADAS --- */
+    async function loadSesiones() {
+      const params = new URLSearchParams();
+      if ($("filterCategoria").value) params.set("categoria", $("filterCategoria").value);
+      if ($("chkFriccion").checked) params.set("solo_friccion", "true");
+      if ($("chkNoResueltas").checked) params.set("solo_no_resueltas", "true");
+
+      try {
+        const sesiones = await apiJson(`/api/sesiones?${params.toString()}`);
+        state.sesiones = sesiones;
+        renderSessionList();
+      } catch (err) {
+        showToast(`Error cargando llamadas: ${err.message}`, "err");
+      }
+    }
+
+    function renderSessionList() {
+      const list = $("sessionList");
+      if (!state.sesiones.length) {
+        list.innerHTML = '<div class="empty-state"><strong>No hay llamadas con estos filtros</strong>Prueba a quitar los filtros activos para ver todo el historial.</div>';
+        $("sessionDetail").innerHTML = '<div class="empty-state"><strong>Sin resultados</strong>No hay ninguna sesión seleccionada.</div>';
+        return;
+      }
+
+      if (!state.sesiones.some((s) => s.session_id === state.selectedSessionId)) {
+        state.selectedSessionId = state.sesiones[0].session_id;
+      }
+
+      list.innerHTML = state.sesiones.map((s) => {
+        const a = s.analitica_ia || {};
+        const selected = s.session_id === state.selectedSessionId ? "selected" : "";
+        const badgeEstado = !a.procesado
+          ? '<span class="badge">Pendiente</span>'
+          : (a.resuelta ? '<span class="badge badge-ok">Resuelta</span>' : '<span class="badge badge-err">No resuelta</span>');
+        const badgeFric = a.friccion_detectada ? '<span class="badge badge-warn">Fricción</span>' : "";
+        return `
+          <button class="session-item ${selected}" data-id="${esc(s.session_id)}">
+            <div class="session-top">
+              <span class="session-cat">${esc(a.categoria_principal || "Sin clasificar")}</span>
+              <span class="session-date">${esc(fmtFecha(s.fecha_inicio))}</span>
+            </div>
+            <p class="session-intent">${esc(a.intencion || `${s.num_turnos || 0} turnos · ${fmtDuracion(s.duracion_seg)}`)}</p>
+            <div class="session-badges">
+              ${badgeEstado}
+              ${badgeFric}
+              <span class="badge">${esc(fmtDuracion(s.duracion_seg))}</span>
+            </div>
+          </button>`;
+      }).join("");
+
+      list.querySelectorAll(".session-item").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.selectedSessionId = btn.dataset.id;
+          renderSessionList();
+        });
       });
 
-      const ia = sesion.analitica_ia || {};
-      const tools = (sesion.herramientas_usadas || []).length
-        ? sesion.herramientas_usadas.map((t) => `<span class="pill pill-neutral">${escapeHtml(t)}</span>`).join(' ')
-        : '<span class="panel-meta">Ninguna herramienta invocada</span>';
+      const current = state.sesiones.find((s) => s.session_id === state.selectedSessionId);
+      if (current) renderSessionDetail(current);
+    }
 
-      const turnosHtml = (sesion.dialogo || []).length
-        ? sesion.dialogo.map((t) => `
-            <div class="turn turn-${t.rol === 'usuario' ? 'usuario' : 'agente'}">
-              <div class="turn-head">
-                <strong>${t.rol === 'usuario' ? 'CIUDADANO' : 'ASISTENTE'}</strong>
-                <span>${escapeHtml(t.hora || '')}</span>
-              </div>
-              <div class="turn-text">${resaltarRgpd(t.texto)}</div>
-            </div>
-          `).join('')
-        : '<div class="empty-state">Esta sesión no registró turnos de texto.</div>';
+    function renderSessionDetail(s) {
+      const a = s.analitica_ia || {};
+      const tools = (s.herramientas_usadas || []).map((t) => `<span class="badge">${esc(TOOL_LABELS[t] || t)}</span>`).join(" ") || '<span class="sheet-meta">Ninguna</span>';
+      const tags = (a.tags || []).map((t) => `<span class="badge">#${esc(t)}</span>`).join(" ");
+      const dialogo = s.dialogo || [];
 
-      document.getElementById('detalle-sesion').innerHTML = `
-        <div class="panel-head">
+      const turnosHtml = dialogo.length
+        ? dialogo.map((t) => {
+            const isUser = t.rol === "usuario";
+            return `
+              <div class="turn ${isUser ? "turn-usuario" : "turn-agente"}">
+                <div class="turn-head">
+                  <span class="turn-role">${isUser ? "Ciudadano" : "Asistente Logroño Deporte"}</span>
+                  <span class="turn-time">${esc(t.hora || "")}</span>
+                </div>
+                <p class="turn-body">${highlightRgpd(t.texto)}</p>
+              </div>`;
+          }).join("")
+        : '<div class="empty-state"><strong>Sin turnos registrados</strong>La llamada finalizó antes de producirse intercambio verbal.</div>';
+
+      $("sessionDetail").innerHTML = `
+        <div class="sheet-head">
           <div>
-            <h2 class="panel-title">${escapeHtml(ia.categoria_principal || 'Sin clasificar')}</h2>
-            <p class="view-desc">${escapeHtml(ia.intencion || 'Pendiente de procesar por batch_analitico.py')}</p>
+            <h3 class="sheet-title">${esc(a.categoria_principal || "Sesión de voz")}</h3>
+            <p class="view-desc" style="margin-top:4px;">${esc(a.intencion || "Pendiente de clasificación automática.")}</p>
           </div>
-          <span class="panel-meta">${escapeHtml(sesion.session_id)}</span>
+          <span class="sheet-meta">${esc(s.session_id)}</span>
         </div>
 
-        <div class="detail-meta">
-          <div><div class="detail-meta-label">Inicio</div><div class="detail-meta-val">${formatearFecha(sesion.fecha_inicio)}</div></div>
-          <div><div class="detail-meta-label">Duración</div><div class="detail-meta-val">${sesion.duracion_seg} s</div></div>
-          <div><div class="detail-meta-label">Turnos</div><div class="detail-meta-val">${sesion.num_turnos}</div></div>
-          <div><div class="detail-meta-label">Abonado (Hash)</div><div class="detail-meta-val">${escapeHtml(sesion.abonado_hash || 'anonimo')}</div></div>
+        <div class="dossier-meta">
+          <div><span class="meta-k">Inicio</span><span class="meta-v">${esc(fmtFecha(s.fecha_inicio))}</span></div>
+          <div><span class="meta-k">Duración</span><span class="meta-v">${esc(fmtDuracion(s.duracion_seg))}</span></div>
+          <div><span class="meta-k">Turnos</span><span class="meta-v">${s.num_turnos ?? dialogo.length}</span></div>
+          <div><span class="meta-k">Abonado (SHA-256)</span><span class="meta-v">${esc(s.abonado_hash || "anonimo")}</span></div>
         </div>
 
-        <div style="margin-bottom: 18px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
-          <span class="panel-meta" style="margin-right: 4px;">Herramientas:</span>
-          ${tools}
+        <div style="margin-bottom:20px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <span class="sheet-meta">Herramientas:</span> ${tools}
+          ${tags ? `<span class="sheet-meta" style="margin-left:12px;">Etiquetas:</span> ${tags}` : ""}
         </div>
 
         <div class="transcript">${turnosHtml}</div>
       `;
     }
 
-    /* --- VISTA 3: VALORACIONES --- */
-    async function cargarValoraciones() {
-      const res = await fetch('/api/valoraciones');
-      const lista = await res.json();
-      const tbody = document.getElementById('tabla-valoraciones');
-
-      if (!lista.length) {
-        tbody.innerHTML = '<tr><td colspan="6" class="empty-state">Aún no se han registrado valoraciones ciudadanas.</td></tr>';
-        return;
-      }
-
-      tbody.innerHTML = lista.map((v) => {
-        const claseNota = v.puntuacion >= 4 ? 'pill-ok' : v.puntuacion === 3 ? 'pill-warn' : 'pill-err';
-        const apiPill = v.enviada_api_oficial
-          ? '<span class="pill pill-ok">Enviada</span>'
-          : '<span class="pill pill-neutral">Local</span>';
-        return `
-          <tr>
-            <td class="panel-meta">${formatearFecha(v.fecha)}</td>
-            <td><span class="score-chip ${claseNota}">${v.puntuacion} / 5</span></td>
-            <td><strong>${escapeHtml(v.instalacion)}</strong><br><span class="panel-meta">${escapeHtml(v.actividad)}</span></td>
-            <td>${resaltarRgpd(v.comentario)}</td>
-            <td class="panel-meta">${escapeHtml(v.abonado_hash)}</td>
-            <td>${apiPill}</td>
-          </tr>
-        `;
-      }).join('');
-    }
-
-    /* --- VISTA 4: BASE DE CONOCIMIENTO --- */
-    async function cargarArchivosMd() {
-      const res = await fetch('/api/conocimiento');
-      const archivos = await res.json();
-      const lista = document.getElementById('lista-md');
-
-      if (!archivos.length) {
-        lista.innerHTML = '<div class="empty-state">No hay archivos .md en datos_web/conocimiento/. Pulsa «Sincronizar desde logronodeporte.es».</div>';
-        return;
-      }
-
-      lista.innerHTML = archivos.map((a) => `
-        <button class="kb-item ${a.nombre === estado.archivoMdActivo ? 'selected' : ''}" onclick="abrirArchivoMd('${escapeHtml(a.nombre)}')">
-          <div class="kb-filename">${escapeHtml(a.nombre)}</div>
-          <div class="kb-meta">${a.tamano_kb} KB · ${formatearFecha(a.ultima_modificacion)}</div>
-        </button>
-      `).join('');
-
-      if (!estado.archivoMdActivo && archivos.length) {
-        abrirArchivoMd(archivos[0].nombre);
-      }
-    }
-
-    async function abrirArchivoMd(nombre) {
-      const res = await fetch(`/api/conocimiento/${encodeURIComponent(nombre)}`);
-      if (!res.ok) {
-        mostrarToast('No se pudo abrir el archivo seleccionado.');
-        return;
-      }
-      const data = await res.json();
-      estado.archivoMdActivo = data.nombre;
-      estado.mdSinGuardar = false;
-
-      document.getElementById('editor-titulo').textContent = data.nombre;
-      document.getElementById('editor-estado').textContent = `${data.contenido.length.toLocaleString('es-ES')} caracteres · Sincronizado`;
-      const textarea = document.getElementById('editor-md');
-      textarea.value = data.contenido;
-      textarea.disabled = false;
-      document.getElementById('btn-guardar-md').disabled = false;
-
-      document.querySelectorAll('.kb-item').forEach((el) => {
-        el.classList.toggle('selected', el.textContent.includes(nombre));
-      });
-    }
-
-    document.getElementById('editor-md').addEventListener('input', (e) => {
-      estado.mdSinGuardar = true;
-      document.getElementById('editor-estado').textContent = `${e.target.value.length.toLocaleString('es-ES')} caracteres · Cambios sin guardar`;
+    $("filterCategoria").addEventListener("change", loadSesiones);
+    $("chkFriccion").addEventListener("change", loadSesiones);
+    $("chkNoResueltas").addEventListener("change", loadSesiones);
+    $("btnLimpiarFiltros").addEventListener("click", () => {
+      $("filterCategoria").value = "";
+      $("chkFriccion").checked = false;
+      $("chkNoResueltas").checked = false;
+      loadSesiones();
     });
 
-    async function guardarArchivoMd() {
-      if (!estado.archivoMdActivo) return;
-      const btn = document.getElementById('btn-guardar-md');
-      btn.disabled = true;
-      btn.textContent = 'Guardando...';
+    /* --- VISTA 3: VALORACIONES --- */
+    async function loadValoraciones() {
       try {
-        const contenido = document.getElementById('editor-md').value;
-        const res = await fetch(`/api/conocimiento/${encodeURIComponent(estado.archivoMdActivo)}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
+        const vals = await apiJson("/api/valoraciones");
+        $("navValoraciones").textContent = vals.length;
+
+        const body = $("valoracionesBody");
+        if (!vals.length) {
+          $("valResumenTitulo").textContent = "Sin valoraciones registradas";
+          $("valResumenSub").textContent = "";
+          $("valDistribucion").innerHTML = "";
+          body.innerHTML = '<tr><td colspan="6"><div class="empty-state"><strong>Todavía no hay encuestas</strong>Cuando un ciudadano valore un servicio del 1 al 5 en una llamada aparecerá en esta tabla.</div></td></tr>';
+          return;
+        }
+
+        const notas = vals.map((v) => Number(v.puntuacion || 0)).filter(Boolean);
+        const media = notas.length ? (notas.reduce((a, b) => a + b, 0) / notas.length) : 0;
+        $("valResumenTitulo").textContent = `Media global: ${media.toFixed(2).replace(".", ",")} / 5`;
+        $("valResumenSub").textContent = ` · ${vals.length} opiniones recogidas`;
+
+        const counts = { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+        notas.forEach((n) => { if (counts[n] !== undefined) counts[n]++; });
+        $("valDistribucion").innerHTML = [5, 4, 3, 2, 1]
+          .map((n) => `<span>${n}★: <strong>${counts[n]}</strong></span>`)
+          .join("");
+
+        body.innerHTML = vals.map((v) => {
+          const p = Number(v.puntuacion || 0);
+          const scoreCls = p >= 4 ? "score-high" : (p === 3 ? "score-mid" : "score-low");
+          const apiBadge = v.enviada_api_oficial
+            ? '<span class="badge badge-ok">API oficial</span>'
+            : '<span class="badge">Solo respaldo</span>';
+          return `
+            <tr>
+              <td><span class="score-pill ${scoreCls}">${p} / 5</span></td>
+              <td>
+                <strong>${esc(v.instalacion || "General")}</strong><br />
+                <span class="sheet-meta">${esc(v.actividad || "General")}</span>
+              </td>
+              <td>${highlightRgpd(v.comentario || "—")}</td>
+              <td class="sheet-meta">${esc(v.abonado_hash || "anonimo")}</td>
+              <td class="sheet-meta">${esc(fmtFecha(v.fecha))}</td>
+              <td>${apiBadge}</td>
+            </tr>`;
+        }).join("");
+      } catch (err) {
+        showToast(`Error cargando valoraciones: ${err.message}`, "err");
+      }
+    }
+
+    $("btnRecargarValoraciones").addEventListener("click", loadValoraciones);
+
+    /* --- VISTA 4: BASE DE CONOCIMIENTO --- */
+    function setEditorDirty(dirty) {
+      state.isDirty = dirty;
+      $("btnGuardarMd").disabled = !dirty || !state.activeFile;
+      $("btnRevertirMd").disabled = !dirty || !state.activeFile;
+      const badge = $("editorState");
+      badge.textContent = dirty ? "Cambios sin guardar" : "Sincronizado";
+      badge.className = dirty ? "badge badge-warn" : "badge badge-ok";
+    }
+
+    function updateEditorStats() {
+      const txt = $("mdEditor").value;
+      const lines = txt ? txt.split("\n").length : 0;
+      $("editorStats").textContent = `${lines} líneas · ${txt.length.toLocaleString("es-ES")} caracteres`;
+    }
+
+    async function loadConocimiento() {
+      try {
+        const files = await apiJson("/api/conocimiento");
+        $("navDocs").textContent = files.length;
+        const list = $("kbFileList");
+
+        if (!files.length) {
+          list.innerHTML = '<div class="empty-state"><strong>Sin archivos Markdown</strong>Pulsa "Sincronizar desde logronodeporte.es" para generar la base local.</div>';
+          return;
+        }
+
+        list.innerHTML = files.map((f) => {
+          const sel = f.nombre === state.activeFile ? "selected" : "";
+          return `
+            <button class="file-btn ${sel}" data-file="${esc(f.nombre)}">
+              <span class="file-name">${esc(f.nombre)}</span>
+              <span class="file-meta">${f.tamano_kb} KB · ${esc(fmtFecha(f.ultima_modificacion))}</span>
+            </button>`;
+        }).join("");
+
+        list.querySelectorAll(".file-btn").forEach((btn) => {
+          btn.addEventListener("click", () => openMarkdown(btn.dataset.file));
+        });
+
+        if (!state.activeFile && files.length) {
+          await openMarkdown(files[0].nombre);
+        }
+      } catch (err) {
+        showToast(`Error listando documentos: ${err.message}`, "err");
+      }
+    }
+
+    async function openMarkdown(nombre) {
+      if (state.isDirty && state.activeFile !== nombre) {
+        if (!window.confirm("Tienes cambios sin guardar en el documento actual. ¿Descartarlos y abrir otro?")) {
+          return;
+        }
+      }
+      try {
+        const doc = await apiJson(`/api/conocimiento/${encodeURIComponent(nombre)}`);
+        state.activeFile = doc.nombre;
+        state.originalMd = doc.contenido;
+        $("editorFilename").textContent = doc.nombre;
+        $("mdEditor").value = doc.contenido;
+        setEditorDirty(false);
+        updateEditorStats();
+        document.querySelectorAll(".file-btn").forEach((b) => {
+          b.classList.toggle("selected", b.dataset.file === doc.nombre);
+        });
+      } catch (err) {
+        showToast(`No se pudo abrir ${nombre}: ${err.message}`, "err");
+      }
+    }
+
+    async function saveMarkdown() {
+      if (!state.activeFile || !state.isDirty) return;
+      const btn = $("btnGuardarMd");
+      btn.disabled = true;
+      btn.textContent = "Guardando…";
+      try {
+        const contenido = $("mdEditor").value;
+        const res = await apiJson(`/api/conocimiento/${encodeURIComponent(state.activeFile)}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ contenido })
         });
-        const data = await res.json();
-        estado.mdSinGuardar = false;
-        document.getElementById('editor-estado').textContent = `${contenido.length.toLocaleString('es-ES')} caracteres · Guardado`;
-        mostrarToast(data.mensaje || 'Cambios guardados.');
-        await cargarArchivosMd();
+        state.originalMd = contenido;
+        setEditorDirty(false);
+        showToast(res.mensaje || "Archivo guardado", "ok");
+        await loadConocimiento();
       } catch (err) {
-        mostrarToast('Error al guardar el archivo Markdown.');
+        showToast(`Error al guardar: ${err.message}`, "err");
       } finally {
-        btn.disabled = false;
-        btn.textContent = 'Guardar cambios';
+        btn.textContent = "Guardar cambios";
+        btn.disabled = !state.isDirty;
       }
     }
 
-    async function sincronizarWeb() {
-      const btn = document.getElementById('btn-sync-web');
+    $("mdEditor").addEventListener("input", () => {
+      setEditorDirty($("mdEditor").value !== state.originalMd);
+      updateEditorStats();
+    });
+
+    $("mdEditor").addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        saveMarkdown();
+      }
+    });
+
+    $("btnGuardarMd").addEventListener("click", saveMarkdown);
+    $("btnRevertirMd").addEventListener("click", () => {
+      $("mdEditor").value = state.originalMd;
+      setEditorDirty(false);
+      updateEditorStats();
+    });
+
+    $("btnSincronizarWeb").addEventListener("click", async () => {
+      const btn = $("btnSincronizarWeb");
       btn.disabled = true;
-      btn.textContent = 'Sincronizando con logronodeporte.es...';
+      btn.textContent = "Sincronizando web…";
       try {
-        const res = await fetch('/api/conocimiento/sincronizar', { method: 'POST' });
-        const data = await res.json();
-        mostrarToast(data.mensaje || 'Sincronización finalizada.');
-        await cargarArchivosMd();
-        if (estado.archivoMdActivo) await abrirArchivoMd(estado.archivoMdActivo);
+        const res = await apiJson("/api/conocimiento/sincronizar", { method: "POST" });
+        showToast(res.mensaje || "Sincronización completada", "ok");
+        await loadConocimiento();
+        if (state.activeFile) await openMarkdown(state.activeFile);
       } catch (err) {
-        mostrarToast('No se pudo completar la sincronización web.');
+        showToast(`Error al sincronizar: ${err.message}`, "err");
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Sincronizar desde logronodeporte.es';
+        btn.textContent = "Sincronizar desde logronodeporte.es";
       }
-    }
+    });
 
-    /* Carga inicial */
-    cargarResumen();
+    /* --- INIT --- */
+    loadResumen();
   </script>
 </body>
 </html>

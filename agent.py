@@ -7,8 +7,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 from livekit import agents, rtc
-from livekit.agents import AgentServer, AgentSession, Agent, room_io
-from livekit.plugins import google, noise_cancellation
+from livekit.agents import AgentServer, AgentSession, Agent
+from livekit.plugins import google
 
 from prompts import obtener_instrucciones_con_fecha, GREETING_MESSAGE
 from tools import LogronoDeporteTools
@@ -18,6 +18,33 @@ load_dotenv(dotenv_path=Path(__file__).parent / ".env", override=True)
 
 logger = logging.getLogger("logrono-voice-agent")
 logger.setLevel(logging.INFO)
+
+
+def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> list[dict]:
+    """Extrae el diálogo desde el historial real de LiveKit respetando el orden cronológico."""
+    items = getattr(getattr(session, "history", None), "items", None) or []
+    turnos: list[dict] = []
+
+    for item in items:
+        rol_raw = getattr(item, "role", "")
+        if rol_raw not in ("user", "assistant"):
+            continue
+        texto = (getattr(item, "text_content", None) or "").strip()
+        if not texto or texto == "Hola, acabo de llamar.":
+            continue
+        ts = getattr(item, "created_at", None)
+        hora = (
+            datetime.fromtimestamp(ts).strftime("%H:%M:%S")
+            if isinstance(ts, (int, float)) and ts > 0
+            else datetime.now().strftime("%H:%M:%S")
+        )
+        turnos.append({
+            "rol": "usuario" if rol_raw == "user" else "agente",
+            "texto": texto,
+            "hora": hora,
+        })
+
+    return turnos if turnos else respaldo
 
 
 class Assistant(Agent, LogronoDeporteTools):
@@ -31,7 +58,6 @@ class Assistant(Agent, LogronoDeporteTools):
         await self.session.generate_reply(
             user_input="Hola, acabo de llamar.",
             instructions=f"Saluda al usuario inmediatamente diciendo exactamente este mensaje completo: '{GREETING_MESSAGE}'",
-            allow_interruptions=False,
         )
 
 
@@ -44,10 +70,11 @@ async def my_agent(ctx: agents.JobContext):
 
     inicio_timestamp = time.time()
     inicio_iso = datetime.now().isoformat(timespec="seconds")
-    turnos_dialogo: list[dict] = []
+    turnos_respaldo: list[dict] = []
     herramientas_usadas: list[str] = []
 
     asistente = Assistant()
+    instrucciones_actuales = obtener_instrucciones_con_fecha()
 
     session = AgentSession(
         llm=google.realtime.RealtimeModel(
@@ -57,12 +84,13 @@ async def my_agent(ctx: agents.JobContext):
             voice="Puck",
             language="es-ES",
             temperature=0.2,
+            instructions=instrucciones_actuales,
             realtime_input_config=types.RealtimeInputConfig(
                 automatic_activity_detection=types.AutomaticActivityDetection(
                     start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_LOW,
                     end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_LOW,
-                    prefix_padding_ms=300,
-                    silence_duration_ms=800,
+                    prefix_padding_ms=250,
+                    silence_duration_ms=900,
                 )
             ),
         ),
@@ -74,7 +102,7 @@ async def my_agent(ctx: agents.JobContext):
         if not texto or texto.strip() == "Hola, acabo de llamar.":
             return
         rol = "usuario" if getattr(event.item, "role", "") == "user" else "agente"
-        turnos_dialogo.append({
+        turnos_respaldo.append({
             "rol": rol,
             "texto": texto.strip(),
             "hora": datetime.now().strftime("%H:%M:%S"),
@@ -88,13 +116,22 @@ async def my_agent(ctx: agents.JobContext):
 
     async def guardar_al_finalizar() -> None:
         duracion = time.time() - inicio_timestamp
-        dni_actual = str(asistente.sesion_abonado.get("dni", "")) if asistente.sesion_abonado.get("verificado") else ""
+        turnos_finales = _extraer_turnos_ordenados(session, turnos_respaldo)
+        if not turnos_finales:
+            logger.info(f"[DB] Sesión vacía en {ctx.room.name} ({duracion:.1f}s) descartada.")
+            return
+
+        dni_actual = (
+            str(asistente.sesion_abonado.get("dni", ""))
+            if asistente.sesion_abonado.get("verificado")
+            else ""
+        )
 
         await guardar_sesion_llamada_db(
             sala=ctx.room.name or "consola-local",
             inicio_iso=inicio_iso,
             duracion_seg=duracion,
-            turnos_dialogo=turnos_dialogo,
+            turnos_dialogo=turnos_finales,
             herramientas_usadas=herramientas_usadas,
             dni_verificado=dni_actual,
         )
@@ -115,11 +152,6 @@ async def my_agent(ctx: agents.JobContext):
     await session.start(
         room=ctx.room,
         agent=asistente,
-        room_options=room_io.RoomOptions(
-            audio_input=room_io.AudioInputOptions(
-                noise_cancellation=noise_cancellation.BVC(),
-            ),
-        ),
     )
 
 

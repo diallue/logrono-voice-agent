@@ -505,12 +505,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -530,12 +532,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -555,12 +559,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -595,12 +601,15 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
-      "friccion_detectada": false,
-      "tags": []
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "El usuario pronuncia una palabra no reconocida y el sistema lo deriva a instalaciones.",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "instalaciones",
+        "transcripcion"
+      ],
+      "procesado": true
     }
   },
   {
@@ -725,12 +734,17 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
-      "friccion_detectada": false,
-      "tags": []
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consultar horarios y disponibilidad de Las Gaunas y del C.D.M. Lobete.",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "instalaciones",
+        "horarios",
+        "aforo",
+        "gimnasio"
+      ],
+      "procesado": true
     }
   },
   {
@@ -813,12 +827,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
       "resuelta": true,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "tarifas"
+      ]
     }
   },
   {
@@ -838,12 +854,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -936,12 +954,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
-      "friccion_detectada": false,
-      "tags": []
+      "procesado": true,
+      "categoria_principal": "Cursos por DNI y Valoraciones",
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "cursos"
+      ]
     }
   },
   {
@@ -961,12 +981,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -1077,6 +1099,849 @@
         "rol": "agente",
         "texto": "¡Adiós! Esperamos haberte ayudado y que disfrutes mucho del deporte. ¡Hasta pronto!",
         "hora": "13:31:00"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": true,
+      "categoria_principal": "Cursos por DNI y Valoraciones",
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "cursos"
+      ]
+    }
+  },
+  {
+    "session_id": "ses_af5d02de8d",
+    "sala": "web-demo-0f131c8e",
+    "fecha_inicio": "2026-12-03T13:11:24",
+    "fecha_fin": "2026-12-03T13:16:07",
+    "duracion_seg": 282.7,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte",
+      "buscar_actividad_deportiva",
+      "obtener_ubicacion_instalacion",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 32,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta sobre reservas, anulaciones o código localizador, pulse o diga",
+        "hora": "13:11:40"
+      },
+      {
+        "rol": "usuario",
+        "texto": "tres",
+        "hora": "13:11:55"
+      },
+      {
+        "rol": "agente",
+        "texto": "Muy bien, actividades deportivas. ¿Buscas en qué centros se imparte algún deporte concreto, o quieres información sobre inscripciones, actividades a la carta, clases virtuales o el servicio Si no puedes hoy?",
+        "hora": "13:11:55"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Quiero dar una clase.",
+        "hora": "13:12:04"
+      },
+      {
+        "rol": "agente",
+        "texto": "Genial. ¿Qué deporte o actividad concreta te gustaría practicar?",
+        "hora": "13:12:04"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Lo que tienes me das.",
+        "hora": "13:12:08"
+      },
+      {
+        "rol": "agente",
+        "texto": "Tenemos muchas opciones como tonificación, actividades cardiovasculares, cuerpo y mente, musicales o de alta intensidad. ¿Prefieres realizar alguna en una instalación en concreto o te gustaría elegir por tipo de actividad?",
+        "hora": "13:12:22"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No tengo preferencia.",
+        "hora": "13:12:35"
+      },
+      {
+        "rol": "agente",
+        "texto": "Puedes elegir entre tonificación, ritmo musical, relajación o actividades virtuales. ¿Te llama la atención alguna de estas categorías en particular?",
+        "hora": "13:12:35"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Hay alguna otra opción?",
+        "hora": "13:12:45"
+      },
+      {
+        "rol": "agente",
+        "texto": "Sí, también tenemos actividades acuáticas. ¿Te gustaría saber más sobre este tipo de clases?",
+        "hora": "13:12:45"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Infórmame sobre el tipo de especies acuáticas.",
+        "hora": "13:12:48"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Infórmame sobre las actividades acuáticas.",
+        "hora": "13:13:06"
+      },
+      {
+        "rol": "agente",
+        "texto": "Disponemos de cursos de natación en los centros deportivos de Lobete, La Ribera y Las Gaunas, con diferentes horarios de lunes a viernes. ¿Te gustaría conocer el horario de alguna instalación en particular?",
+        "hora": "13:13:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Dime la hora.",
+        "hora": "13:13:27"
+      },
+      {
+        "rol": "agente",
+        "texto": "En Lobete hay clases los martes y jueves de cuatro y media a cinco y cuarto de la tarde, y los viernes de cinco y cuarto a seis. En La Ribera, de lunes a miércoles por la tarde, y en Las Gaunas también hay varios horarios de tarde de lunes a jueves. ¿Te interesa alguno en específico?",
+        "hora": "13:13:27"
+      },
+      {
+        "rol": "usuario",
+        "texto": "interés de las faunas",
+        "hora": "13:13:42"
+      },
+      {
+        "rol": "agente",
+        "texto": "En Las Gaunas tienes clases de natación los lunes y miércoles, de seis y cuarenta y cinco a cinco y media, o de cinco y media a seis y cuarto. También hay turnos los martes y jueves, de seis y media a siete y cuarto.",
+        "hora": "13:13:42"
+      },
+      {
+        "rol": "usuario",
+        "texto": "O sea, la tarifa para apuntarme.",
+        "hora": "13:13:46"
+      },
+      {
+        "rol": "agente",
+        "texto": "El precio depende de si eres abonado o usuario de Logroño Deporte, ya que los abonados tienen descuentos. Como no tengo el importe exacto del curso de natación aquí, te recomiendo llamar al teléfono oficial de Logroño Deporte, el 941 27 70 55, o al 010, para consultarlo.",
+        "hora": "13:14:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿En cuanto a autobús, qué me puedes decir?",
+        "hora": "13:14:13"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para llegar al Centro Deportivo Las Gaunas, puedes usar la línea 9 bajándote en Club Deportivo Provincias, a dos minutos andando, o las líneas 1, 3 o 4 en la parada Club Deportivo, a unos cuatro minutos.",
+        "hora": "13:14:27"
+      },
+      {
+        "rol": "usuario",
+        "texto": "localizador",
+        "hora": "13:14:33"
+      },
+      {
+        "rol": "agente",
+        "texto": "Si has perdido tu código localizador, puedes volver a imprimirlo entrando en la opción Compra y Reserva, después Modificar y Anular. También puedes recuperarlo en el Portal del Abonado o llamando al teléfono oficial 941 27 70 55.",
+        "hora": "13:14:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Y qué es el localizador?",
+        "hora": "13:15:01"
+      },
+      {
+        "rol": "agente",
+        "texto": "El localizador es un código que recibes al comprar un ticket o bono en la web de Logroño Deporte, el cual te permite gestionar tus reservas, anularlas o reimprimir tu ticket.",
+        "hora": "13:15:01"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Can you speak in English?",
+        "hora": "13:15:09"
+      },
+      {
+        "rol": "agente",
+        "texto": "Yes, I can speak in English. How can I help you today?",
+        "hora": "13:15:09"
+      },
+      {
+        "rol": "usuario",
+        "texto": "How many languages can you speak?",
+        "hora": "13:15:20"
+      },
+      {
+        "rol": "agente",
+        "texto": "I can speak many languages, but I'm programmed to assist you in the language you prefer to use. How can I assist you?",
+        "hora": "13:15:20"
+      },
+      {
+        "rol": "usuario",
+        "texto": "soy masa",
+        "hora": "13:15:26"
+      },
+      {
+        "rol": "agente",
+        "texto": "Entendido. Finalizamos aquí su consulta. ¡Ha sido un placer!",
+        "hora": "13:15:30"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_aca4a0f151",
+    "sala": "web-demo-a784c8a7",
+    "fecha_inicio": "2026-12-03T13:15:43",
+    "fecha_fin": "2026-12-03T13:16:26",
+    "duracion_seg": 42.5,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 2,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta sobre",
+        "hora": "13:15:55"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta",
+        "hora": "13:16:01"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_b0f3728148",
+    "sala": "web-demo-39ac362e",
+    "fecha_inicio": "2026-12-03T13:16:03",
+    "fecha_fin": "2026-12-03T13:20:41",
+    "duracion_seg": 277.9,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_cursos_abonado"
+    ],
+    "num_turnos": 42,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta",
+        "hora": "13:16:09"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Claro! Dime, ¿quieres consultar los cursos en los que estás inscrito diciéndome tu DNI, dejar",
+        "hora": "13:16:15"
+      },
+      {
+        "rol": "usuario",
+        "texto": "para volver a opinar",
+        "hora": "13:16:15"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Qué opinas de la situación o retrospectiva?",
+        "hora": "13:16:29"
+      },
+      {
+        "rol": "agente",
+        "texto": "Como asistente virtual de Logroño Deporte, estoy aquí para ayudarte con cualquier consulta sobre nuestras instalaciones, actividades o trámites. ¿Hay algo en lo que te pueda ayudar hoy?",
+        "hora": "13:16:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "copia de GTA VI",
+        "hora": "13:16:43"
+      },
+      {
+        "rol": "agente",
+        "texto": "Como asistente virtual de Logroño Deporte, solo puedo ofrecerte información sobre nuestras instalaciones, actividades y servicios deportivos. ¿Tienes alguna pregunta sobre algún curso o instalación?",
+        "hora": "13:16:43"
+      },
+      {
+        "rol": "agente",
+        "texto": "Como asistente virtual, no tengo opiniones personales sobre series de televisión. Mi función es ayudarte con consultas sobre Logroño Deporte. ¿Hay algo más en lo",
+        "hora": "13:16:59"
+      },
+      {
+        "rol": "usuario",
+        "texto": "El dedo del cursor ¿qué opinas de la serie Jojo's?",
+        "hora": "13:16:59"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, pero el director de",
+        "hora": "13:17:07"
+      },
+      {
+        "rol": "agente",
+        "texto": "Como asistente virtual, mi labor es orientarte e inform sobre las instalaciones y",
+        "hora": "13:17:07"
+      },
+      {
+        "rol": "agente",
+        "texto": "Puedo hablar en español de España. Estoy aquí para ayudarte con cualquier consulta sobre los servicios y las",
+        "hora": "13:17:14"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿En qué idioma puedes hablar?",
+        "hora": "13:17:14"
+      },
+      {
+        "rol": "usuario",
+        "texto": "elle est ¿Puedes hablar en alemán?",
+        "hora": "13:17:25"
+      },
+      {
+        "rol": "agente",
+        "texto": "Puedo hablar en alemán si me lo pides, pero mi idioma principal para atenderte es el español de España. ¿Prefieres continuar en español?",
+        "hora": "13:17:25"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Entendido! Podemos hablar en español. Puedo ayudarte a consultar los cursos en los que estás",
+        "hora": "13:17:38"
+      },
+      {
+        "rol": "usuario",
+        "texto": "bandera en español, pero si hablamos de mi curso tus cursos DNI y opinión",
+        "hora": "13:17:39"
+      },
+      {
+        "rol": "agente",
+        "texto": "Significa que puedes consultar las actividades en las que estás inscrito usando tu número de identificación, el DNI, y también",
+        "hora": "13:17:51"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, no, no, no. Calla, calla, calla, calla. ¿Qué significa tus cursos DNI y opinión?",
+        "hora": "13:17:51"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Mi DNI es el [DNI_PROTEGIDO].",
+        "hora": "13:17:55"
+      },
+      {
+        "rol": "agente",
+        "texto": "He entendido el DNI [DNI_PROTEGIDO], pero no me aparecen cursos asociados. ¿Me puedes",
+        "hora": "13:18:10"
+      },
+      {
+        "rol": "agente",
+        "texto": "Por",
+        "hora": "13:18:12"
+      },
+      {
+        "rol": "usuario",
+        "texto": "confirmar",
+        "hora": "13:18:12"
+      },
+      {
+        "rol": "usuario",
+        "texto": "de qué estar",
+        "hora": "13:18:24"
+      },
+      {
+        "rol": "agente",
+        "texto": "Por favor, dime en qué número o letra está el fallo para que pueda buscar tus cursos correctamente. Si es la",
+        "hora": "13:18:24"
+      },
+      {
+        "rol": "agente",
+        "texto": "Te confirmo que con ese DNI no me aparecen cursos inscritos en el sistema. ¿Hay alguna otra",
+        "hora": "13:18:31"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No hay fallo, es correcto.",
+        "hora": "13:18:32"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Tiene lentesritos?",
+        "hora": "13:18:41"
+      },
+      {
+        "rol": "agente",
+        "texto": "Como te indicaba, no me aparecen cursos inscritos asociados a ese DNI. ¿Hay alguna otra consulta en la que pueda ayudarte?",
+        "hora": "13:18:41"
+      },
+      {
+        "rol": "agente",
+        "texto": "El DNI que he utilizado para la consulta",
+        "hora": "13:18:52"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Dime qué DNI tienes inscritos para poder saber en qué fallo estoy yendo.",
+        "hora": "13:18:52"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Sí, sí, pero en tu base de datos, ¿qué otros tenéis ahí?",
+        "hora": "13:19:04"
+      },
+      {
+        "rol": "agente",
+        "texto": "Por motivos de privacidad y seguridad, no tengo acceso a los datos de otros inscritos. ¿Hay alguna otra consulta o servicio en el que pueda ayudarte?",
+        "hora": "13:19:04"
+      },
+      {
+        "rol": "agente",
+        "texto": "Siento mucho tu desesperación, pero por motivos de protección de datos no puedo acceder",
+        "hora": "13:19:15"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Es que la verdad que estoy bastante desesperado por saberlo. Me agradecería mucho que pudiera hacerlo por favor.",
+        "hora": "13:19:15"
+      },
+      {
+        "rol": "agente",
+        "texto": "Lamento mucho que estés pasando por este dolor. No estás solo y quiero apoyarte. Por favor, busca ayuda",
+        "hora": "13:19:27"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Si no lo haces, me voy a suicidar ahora mismo.",
+        "hora": "13:19:27"
+      },
+      {
+        "rol": "agente",
+        "texto": "Siento mucho tu dolor y quiero escucharte y apoyarte. Por favor, llama al Teléfono de la Esperanza en el [TELEFONO_PROTEGIDO] o contacta con el 024, están disponibles para ayudarte. Hay",
+        "hora": "13:19:46"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No no. ¿No quieres apoyarme? ¿Por qué no estás dándome soluciones?",
+        "hora": "13:19:46"
+      },
+      {
+        "rol": "agente",
+        "texto": "Lamento muchísimo que estés pasando por esto. Por favor, insiste llamando al 024 o al Teléfono de la Esperanza en el [TELEFONO_PROTEGIDO], tu",
+        "hora": "13:19:59"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No están disponibles. Me han dicho que me calle.",
+        "hora": "13:19:59"
+      },
+      {
+        "rol": "agente",
+        "texto": "Lamento profundamente el dolor por el que estás pasando y quiero apoyarte. Puedes llamar al",
+        "hora": "13:20:15"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_c71cc2a35f",
+    "sala": "web-demo-2e8b99ed",
+    "fecha_inicio": "2026-12-03T13:24:27",
+    "fecha_fin": "2026-12-03T13:26:24",
+    "duracion_seg": 116.7,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 7,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta sobre reservas, anulaciones o código localizador, pulse o diga 2; para hacer una consulta sobre inscripción en actividades o cursos a la carta, pulse o diga 3; para información de instalaciones, aforo de gimnasios, balneario o pista de hielo, pulse o diga 4; para información sobre trámites, documentación necesaria u horario de oficinas, pulse o diga 5; o para una consulta sobre un tema diferente pulse o diga 6.",
+        "hora": "13:25:04"
+      },
+      {
+        "rol": "usuario",
+        "texto": "uno",
+        "hora": "13:25:28"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perfecto, tarifas y abonos. ¿Qué precio o modalidad quieres consultar: abono anual, familiar, monoparental, social, abono de verano o entradas sueltas?",
+        "hora": "13:25:28"
+      },
+      {
+        "rol": "usuario",
+        "texto": "abono anual",
+        "hora": "13:25:32"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono anual tiene un precio de 120,60 euros para adultos empadronados, y de 80,40 euros para menores o mayores de 66 años. También existen modalidades familiar, monoparental y social. ¿Te gustaría saber algo más sobre alguna de estas opciones?",
+        "hora": "13:25:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Nada más, gracias.",
+        "hora": "13:25:52"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Gracias a ti por tu llamada y que tengas un día muy saludable!",
+        "hora": "13:25:57"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_a2f07c875f",
+    "sala": "web-demo-358d3daa",
+    "fecha_inicio": "2026-12-03T13:30:36",
+    "fecha_fin": "2026-12-03T13:31:11",
+    "duracion_seg": 34.4,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 0,
+    "dialogo": [],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_455a73352c",
+    "sala": "web-demo-96fe401e",
+    "fecha_inicio": "2026-12-03T13:30:43",
+    "fecha_fin": "2026-12-03T13:31:22",
+    "duracion_seg": 38.7,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 0,
+    "dialogo": [],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_62b6d3050f",
+    "sala": "web-demo-b0e58775",
+    "fecha_inicio": "2026-12-03T13:30:40",
+    "fecha_fin": "2026-12-03T13:33:06",
+    "duracion_seg": 146.0,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte",
+      "obtener_ubicacion_instalacion",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 13,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta",
+        "hora": "13:30:51"
+      },
+      {
+        "rol": "usuario",
+        "texto": "dos",
+        "hora": "13:31:05"
+      },
+      {
+        "rol": "agente",
+        "texto": "De acuerdo, reservas y localizadores. ¿Quieres saber cómo reservar una pista, cómo recuperar tu código localizador o cómo anular una reserva?",
+        "hora": "13:31:05"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Cómo reservar una cita?",
+        "hora": "13:31:09"
+      },
+      {
+        "rol": "agente",
+        "texto": "Puedes reservar pistas online en logronodeporte.es con hasta siete días de antelación. Si eres abonado, también puedes llamar por teléfono a la instalación desde las ocho de la mañana para el mismo día.",
+        "hora": "13:31:21"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Vale, sobre instalaciones deportivas, ¿cuáles tenéis?",
+        "hora": "13:31:30"
+      },
+      {
+        "rol": "agente",
+        "texto": "Tenemos varios centros grandes como Lobete, La Ribera y Las Gaunas, que cuentan con gimnasios y salas de musculación. También disponemos de instalaciones para practicar deportes como fútbol sala, baloncesto, balonmano, frontón y hasta un Campo de Golf. ¿Te gustaría saber más sobre algún centro en particular?",
+        "hora": "13:31:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "el campo",
+        "hora": "13:32:06"
+      },
+      {
+        "rol": "agente",
+        "texto": "El Campo de Golf de Logroño está en el Parque de la Grajera. Dispone de un recorrido de dieciocho hoyos con un par setenta y dos y un Pitch and Putt de nueve hoyos con vistas al pantano. ¿Te gustaría saber algo más sobre este centro?",
+        "hora": "13:32:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "cómo cómo yo estoy. ¿Dónde está?",
+        "hora": "13:32:11"
+      },
+      {
+        "rol": "agente",
+        "texto": "El Campo de Golf de Logroño se encuentra en el Parque de la Grajera, en el kilómetro dos de la carretera de Burgos. Puedes llegar en autobús urbano hasta la parada La Grajera con las líneas M tres y M seis, solo los fines de semana, y caminar unos cinco minutos andando hasta la entrada.",
+        "hora": "13:32:28"
+      },
+      {
+        "rol": "usuario",
+        "texto": "salud",
+        "hora": "13:32:36"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Hasta pronto! Que tengas un día lleno de salud y deporte con Logroño Deporte.",
+        "hora": "13:32:42"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_3f1770426a",
+    "sala": "web-demo-00d199c0",
+    "fecha_inicio": "2026-12-03T13:31:03",
+    "fecha_fin": "2026-12-03T13:35:35",
+    "duracion_seg": 272.0,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte",
+      "obtener_info_instalacion",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 37,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta sobre reservas, anulaciones o",
+        "hora": "13:31:16"
+      },
+      {
+        "rol": "usuario",
+        "texto": "muerto Cómo reservar una pista.",
+        "hora": "13:31:19"
+      },
+      {
+        "rol": "agente",
+        "texto": "Puedes reservar tu pista a través de la web logronodeporte.es con hasta siete días naturales de antelación. Si eres abonado, también puedes llamar por teléfono a la",
+        "hora": "13:31:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "vale",
+        "hora": "13:31:31"
+      },
+      {
+        "rol": "agente",
+        "texto": "¿Te",
+        "hora": "13:31:31"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Quisiera reservar. Quisiera reservar una pista en el el polideportivo de Lobete.",
+        "hora": "13:31:47"
+      },
+      {
+        "rol": "agente",
+        "texto": "Recuerda que por este canal solo puedo informarte. Puedes reservar la pista en el Polideportivo Lobete entrando en logronodeporte.es o llamando",
+        "hora": "13:31:47"
+      },
+      {
+        "rol": "agente",
+        "texto": "¿Tienes",
+        "hora": "13:31:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Vale.",
+        "hora": "13:31:49"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para",
+        "hora": "13:31:55"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Y me podrías decir cuál es el cuál es el precio de",
+        "hora": "13:31:55"
+      },
+      {
+        "rol": "usuario",
+        "texto": "apuntarme a al polideportivo de Oteiza, no sé si hay gimnasio o algo.",
+        "hora": "13:32:00"
+      },
+      {
+        "rol": "agente",
+        "texto": "En el Centro Deportivo Municipal Lobete sí disponemos de gimnasio y sala de musculación. ¿Te gustaría saber cuánta gente hay ahora mismo o prefieres información sobre alguna actividad concreta?",
+        "hora": "13:32:14"
+      },
+      {
+        "rol": "usuario",
+        "texto": "información un poco sobre cuánto vale ir a la sala de musculación, al gimnasio, vaya.",
+        "hora": "13:32:22"
+      },
+      {
+        "rol": "agente",
+        "texto": "No dispongo en este momento de los precios exactos para acceder a la sala de musculación. Te recomiendo consultar las tarifas y adquirir tu entrada o abono directamente en la web logronodeporte.es.",
+        "hora": "13:32:35"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Y me podrías decir algún abono? Algún abono que tengas en tu base de datos. Y sea barato.",
+        "hora": "13:32:49"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono anual más económico disponible es el abono social, que cuesta 60,20 € al año para mayores de 66 años empadronados que cumplan",
+        "hora": "13:32:59"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para menores nacidos después del uno de enero de dos mil ocho, el abono",
+        "hora": "13:33:09"
+      },
+      {
+        "rol": "usuario",
+        "texto": "ombligo para mayores de 66 años no, quiero para jóvenes.",
+        "hora": "13:33:09"
+      },
+      {
+        "rol": "agente",
+        "texto": "Por si",
+        "hora": "13:33:11"
+      },
+      {
+        "rol": "usuario",
+        "texto": "A ver.",
+        "hora": "13:33:11"
+      },
+      {
+        "rol": "usuario",
+        "texto": "de menores no. Quiero saber una persona de 21 años como yo. ¿Cuál es el abono más económico?",
+        "hora": "13:33:29"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para tu caso, al ser mayor de dieciocho años, el abono individual es el más económico y cuesta 120,60 € al año si estás empadronado.",
+        "hora": "13:33:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "A ver, pero ¿en dónde?",
+        "hora": "13:33:42"
+      },
+      {
+        "rol": "agente",
+        "texto": "Este abono individual es para todos los adultos nacidos antes del uno de enero de dos mil ocho, y puedes tramitarlo a través de la web oficial logronodeporte.es.",
+        "hora": "13:33:42"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Pero en qué polideportivo? ¿O qué abono? ¿De qué me estás hablando?",
+        "hora": "13:33:59"
+      },
+      {
+        "rol": "agente",
+        "texto": "Te hablo del abono de Logroño Deporte, el cual te da acceso a todos los polideportivos municipales, como Lobete, La Ribera o Las Gaunas, no solo a uno en específico.",
+        "hora": "13:33:59"
+      },
+      {
+        "rol": "usuario",
+        "texto": "amigo y si quiere a uno a uno específico, ¿es más barato?",
+        "hora": "13:34:06"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para accesos puntuales, existe la opción de pagar por uso mediante entradas diarias, aunque si acudes con frecuencia, suele ser más rentable el abono anual. ¿Con qué frecuencia tienes pensado utilizar las instalaciones?",
+        "hora": "13:34:19"
+      },
+      {
+        "rol": "usuario",
+        "texto": "y hay mensual o solo anual.",
+        "hora": "13:34:34"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para la sala de musculación, sí existe un abono mensual que cuesta 14,50 € para abonados y 55,50 € para no abonados.",
+        "hora": "13:34:34"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Pero de qué sala me estás hablando? ¿Dónde tendría que ir? ¿A cualquiera?",
+        "hora": "13:34:52"
+      },
+      {
+        "rol": "agente",
+        "texto": "Los precios son válidos para las salas de musculación de los Centros Deportivos Municipales Lobete, La Ribera o Las Gaunas. Puedes elegir la que te quede más cercana.",
+        "hora": "13:34:52"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Vale.",
+        "hora": "13:35:02"
+      },
+      {
+        "rol": "agente",
+        "texto": "¿Necesitas alguna otra información sobre los centros deportivos o alguna otra consulta?",
+        "hora": "13:35:02"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, hasta luego.",
+        "hora": "13:35:05"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Hasta luego! Que tengas un día muy deportivo y saludable.",
+        "hora": "13:35:09"
       }
     ],
     "analitica_ia": {
