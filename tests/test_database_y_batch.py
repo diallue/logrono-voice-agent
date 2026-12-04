@@ -51,10 +51,10 @@ def _aislar_rutas_db(monkeypatch, tmp_path):
 
 def test_guardar_y_leer_sesion_con_anonimizacion_y_mongo(monkeypatch, tmp_path):
     _aislar_rutas_db(monkeypatch, tmp_path)
-    col_async = _FakeAsyncCollection()
+    #col_async = _FakeAsyncCollection()
     col_sync = _FakeSyncCollection()
 
-    monkeypatch.setattr(db, "_obtener_coleccion_mongo_async", lambda _: col_async)
+    #monkeypatch.setattr(db, "_obtener_coleccion_mongo_async", lambda _: col_async)
     monkeypatch.setattr(db, "_obtener_coleccion_mongo_sync", lambda _: col_sync)
 
     doc = asyncio.run(
@@ -76,7 +76,7 @@ def test_guardar_y_leer_sesion_con_anonimizacion_y_mongo(monkeypatch, tmp_path):
     assert "[DNI_PROTEGIDO]" in doc["dialogo"][0]["texto"]
     assert "[TELEFONO_PROTEGIDO]" in doc["dialogo"][0]["texto"]
     assert doc["abonado_hash"].startswith("abo_")
-    assert len(col_async.docs) == 1
+    #assert len(col_async.docs) == 1
     assert (tmp_path / "sesiones.json").exists()
 
     col_sync.docs.append(dict(doc))
@@ -99,7 +99,7 @@ def test_guardar_y_leer_sesion_con_anonimizacion_y_mongo(monkeypatch, tmp_path):
 
 def test_guardar_valoracion_y_fallback_local_si_mongo_falla(monkeypatch, tmp_path):
     _aislar_rutas_db(monkeypatch, tmp_path)
-    monkeypatch.setattr(db, "_obtener_coleccion_mongo_async", lambda _: _FakeAsyncCollection(fallar=True))
+    #monkeypatch.setattr(db, "_obtener_coleccion_mongo_async", lambda _: _FakeAsyncCollection(fallar=True))
     monkeypatch.setattr(db, "_obtener_coleccion_mongo_sync", lambda _: _FakeSyncCollection(fallar=True))
 
     val = asyncio.run(

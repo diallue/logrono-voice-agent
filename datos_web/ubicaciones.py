@@ -6,8 +6,17 @@ from pathlib import Path
 
 RUTA_UBICACIONES = Path(__file__).resolve().parent / "ubicaciones_instalaciones.json"
 
-_PALABRAS_RUIDO = {"CDM", "PM", "POLIDEPORTIVO", "MUNICIPAL", "MUNICIPALES", "CENTRO", "DEPORTIVO", "COMPLEJO", "INSTALACION", "INSTALACIONES", "PISCINA", "PISCINAS", "DE", "DEL", "LA", "LAS", "EL", "LOS", "EN",}
+_PALABRAS_RUIDO = {
+    "CDM", "PM", "PMD", "POLIDEPORTIVO", "MUNICIPAL", "MUNICIPALES",
+    "CENTRO", "DEPORTIVO", "COMPLEJO", "INSTALACION", "INSTALACIONES",
+    "PISCINA", "PISCINAS", "ESTADIO", "CAMPO", "CAMPOS", "FUTBOL",
+    "FRONTON", "CIUDAD", "LOGRONO", "DE", "DEL", "LA", "LAS", "EL", "LOS", "EN",
+}
 
+_TOKENS_TIPO = {
+    "ESTADIO", "PISCINA", "PISCINAS", "FRONTON",
+    "CAMPO", "CAMPOS", "POLIDEPORTIVO", "CDM", "PM", "PMD",
+}
 
 def _normalizar(texto: str) -> str:
     return "".join(
@@ -45,20 +54,28 @@ def buscar_ubicacion(consulta: str = "", codigo_gateway: int | None = None) -> d
         if any(busqueda == c for c in candidatos if c):
             return item
 
-    tokens = [t for t in re.findall(r"[A-Z0-9]+", busqueda) if len(t) > 2 and t not in _PALABRAS_RUIDO]
+    palabras = re.findall(r"[A-Z0-9]+", busqueda)
+    tokens = [t for t in palabras if len(t) > 2 and t not in _PALABRAS_RUIDO]
+    if not tokens:
+        return None
+
+    tokens_tipo = [t for t in palabras if t in _TOKENS_TIPO]
     mejor_item = None
     mejor_pts = 0
 
     for item in catalogo:
         candidatos = [_normalizar(item.get("nombre", ""))] + [_normalizar(a) for a in item.get("alias", [])]
         texto_item = " ".join(candidatos)
-        pts = 0
 
-        if tokens:
-            coincidencias = sum(1 for t in tokens if t in texto_item)
-            pts += coincidencias * 10
-            if coincidencias == len(tokens):
-                pts += 15
+        coincidencias = sum(1 for t in tokens if t in texto_item)
+        if coincidencias == 0:
+            continue
+
+        pts = coincidencias * 10
+        if coincidencias == len(tokens):
+            pts += 15
+
+        pts += sum(5 for t in tokens_tipo if t in texto_item)
 
         for c in candidatos:
             if c and (busqueda in c or c in busqueda):

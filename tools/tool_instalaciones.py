@@ -58,6 +58,13 @@ def _consultar_instalacion_gateway(base_url: str, nombre_buscado: str) -> str | 
     coincidencias = [i for i in instalaciones if busqueda in normalizar_texto(i.get("nombre", ""))]
 
     if not coincidencias:
+        ubi_local = buscar_ubicacion(nombre_buscado)
+        if ubi_local and ubi_local.get("direccion"):
+            return (
+                f"Instalación oficial: {ubi_local['nombre']}. "
+                f"Dirección oficial: {ubi_local['direccion']}. "
+                f"Horario general de apertura: {_HORARIO_APERTURA_DEFECTO}."
+            )
         disponibles = ", ".join(i.get("nombre", "") for i in instalaciones[:12])
         return (
             f"No se encontró ninguna instalación llamada '{nombre_buscado}'. "

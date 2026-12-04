@@ -1289,12 +1289,17 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
-      "friccion_detectada": false,
-      "tags": []
+      "categoria_principal": "Actividades e Inscripciones",
+      "intencion": "Consultar información sobre clases y actividades acuáticas, sus horarios, tarifas y transporte.",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "natación",
+        "actividades acuáticas",
+        "las gaunas",
+        "horarios"
+      ],
+      "procesado": true
     }
   },
   {
@@ -1319,12 +1324,15 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Llamada cortada durante el menú de bienvenida sin llegar a formular consulta.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "llamada cortada",
+        "bienvenida"
+      ],
+      "procesado": true
     }
   },
   {
@@ -1551,12 +1559,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
+      "procesado": true,
+      "categoria_principal": "Cursos por DNI y Valoraciones",
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
       "resuelta": true,
-      "friccion_detectada": false,
-      "tags": []
+      "friccion_detectada": true,
+      "tags": [
+        "cursos"
+      ]
     }
   },
   {

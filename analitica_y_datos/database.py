@@ -6,15 +6,9 @@ import logging
 from datetime import datetime
 from pathlib import Path
 from dotenv import load_dotenv
+from pymongo import MongoClient
 
 from analitica_y_datos.anonimizador_rgpd import anonimizar_texto, generar_hash_abonado
-
-try:
-    from motor.motor_asyncio import AsyncIOMotorClient
-    from pymongo import MongoClient
-except ImportError:
-    AsyncIOMotorClient = None
-    MongoClient = None
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 
@@ -26,7 +20,6 @@ ARCHIVO_VALORACIONES = RUTA_DATOS_LOCALES / "valoraciones.json"
 
 NOMBRE_BD = "logrono_deporte"
 
-_CLIENTE_MONGO_ASYNC = None
 _CLIENTE_MONGO_SYNC = None
 
 
@@ -53,20 +46,6 @@ def _guardar_en_json_local(ruta: Path, documento: dict) -> None:
     doc_copia = {k: v for k, v in documento.items() if k != "_id"}
     registros.append(doc_copia)
     ruta.write_text(json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf-8")
-
-
-def _obtener_coleccion_mongo_async(nombre_coleccion: str):
-    global _CLIENTE_MONGO_ASYNC
-    uri = _obtener_uri_mongo()
-    if not uri or AsyncIOMotorClient is None:
-        return None
-    try:
-        if _CLIENTE_MONGO_ASYNC is None:
-            _CLIENTE_MONGO_ASYNC = AsyncIOMotorClient(uri, serverSelectionTimeoutMS=2500)
-        return _CLIENTE_MONGO_ASYNC[NOMBRE_BD][nombre_coleccion]
-    except Exception as e:
-        logger.error(f"Error al inicializar cliente MongoDB async: {e}")
-        return None
 
 
 def _obtener_coleccion_mongo_sync(nombre_coleccion: str):

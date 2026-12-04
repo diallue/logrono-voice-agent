@@ -45,7 +45,7 @@ def _analizar_por_reglas_locales(sesion: dict) -> dict:
 
     if "consultar_cursos_abonado" in herramientas or "registrar_valoracion" in herramientas or "dni" in texto_completo:
         categoria = "Cursos por DNI y Valoraciones"
-    elif "consultar_ocupacion_gimnasios" in herramientas or "obtener_info_instalacion" in herramientas or any(p in texto_usuario for p in ("lobete", "ribera", "gaunas", "norias", "gimnasio", "aforo", "hielo", "hidrotermal")):
+    elif "consultar_ocupacion_gimnasios" in herramientas or "obtener_info_instalacion" in herramientas or "obtener_ubicacion_instalacion" in herramientas or any(p in texto_usuario for p in ("lobete", "ribera", "gaunas", "norias", "gimnasio", "aforo", "hielo", "hidrotermal")):
         categoria = "Instalaciones y Aforos"
     elif "buscar_actividad_deportiva" in herramientas or any(p in texto_usuario for p in ("pilates", "zumba", "natacion", "carta", "inscri")):
         categoria = "Actividades e Inscripciones"
