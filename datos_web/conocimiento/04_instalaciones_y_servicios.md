@@ -129,6 +129,7 @@ Horarios especiales de Semana Santa, Navidades o festivos consultar en la instal
 | Sesión Hielo | 4.9 € | 3.5 € | - | - | 9.8 € | 7 € |
 | Pista de hielo 10 sesiones | 41 € | 26 € | - | - | 82 € | 52 € |
 | Bono Hielo Clubs | - | - | 41 € | - | - | - |
+| Sesión de navidad sobre hielo | - | - | - | 4 € | - | - |
 OTROS
 | SERVICIO | PRECIO |
 | Alquiler de patines a clubes de Logroño | 1€ |
@@ -144,6 +145,8 @@ A continuación puede ver la disponibilidad del servicio, haciendo clic en cualq
 | Sesión Hielo |
 No hay horarios disponibles
 | Bono Hielo Clubs |
+No hay horarios disponibles
+| Sesión de navidad sobre hielo |
 No hay horarios disponibles
 Más en esta categoría: Espacio Hidrotermal »
 
@@ -188,14 +191,14 @@ Pueden revisar la evolución del estado del aforo de las salas, antes de acudir 
 ### OCUPACIÓN
 Ver ocupación de 7 días anteriores
 ## Sala de musculación - Lobete
-Día. 23 de Noviembre de 2026
-12:52 28 plazas ocupadas de 50 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:28 0 plazas ocupadas de 50 totales en el gimnasio
 ## Sala de musculación - La Ribera
-Día. 23 de Noviembre de 2026
-12:52 34 plazas ocupadas de 65 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:28 32 plazas ocupadas de 65 totales en el gimnasio
 ## Sala de musculación - Las Gaunas
-Día. 23 de Noviembre de 2026
-12:52 0 plazas ocupadas de 40 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:28 25 plazas ocupadas de 40 totales en el gimnasio
 {/}
 
 ---
@@ -248,15 +251,17 @@ No hay horarios disponibles
 [Botón: 16:00]
 | Balneario - Regalo pase balneario |
 No hay horarios disponibles
-| Pista de hielo - Sesión Hielo |
-No hay horarios disponibles
 | Pista de hielo - Bono Hielo Clubs |
+No hay horarios disponibles
+| Pista de hielo - Sesión de navidad sobre hielo |
+No hay horarios disponibles
+| Pista de hielo - Sesión Hielo |
 No hay horarios disponibles
 ### OCUPACIÓN SALA DE MUSCULACIÓN
 Ver ocupación de 7 días anteriores
 ## Sala de musculación - Lobete
-Día. 23 de Noviembre de 2026
-12:52 28 plazas ocupadas de 50 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:29 0 plazas ocupadas de 50 totales en el gimnasio
 ### HORARIOS
 TEMPORADA DE INVIERNO - Septiembre a Junio
 Modificaciones horarias Fechas Navideñas 2020
@@ -329,10 +334,6 @@ Centro Deportivo con Campo de fútbol de hierba artificial, sala polivalente par
 - HORAS VALLE
 ### DISPONIBILIDAD
 A continuación puede ver la disponibilidad de las actividades de la instalación, haciendo clic en cualquier horario en verde el sistema le llevará directamente a la compra del producto. Recuerde que si desea comprar entrada para más de un usuario deberá de hacerlo desde el módulo que puede ver a su derecha.
-| Actividades Virtuales - GRIT STRENGHT |
-No hay horarios disponibles
-| Actividades Virtuales - GRIT ATHLETIC |
-No hay horarios disponibles
 | Actividades Virtuales - BODYPUMP VIRTUAL |
 No hay horarios disponibles
 | Actividades Virtuales - BODYCOMBAT VIRTUAL |
@@ -340,6 +341,10 @@ No hay horarios disponibles
 | Actividades Virtuales - CORE VIRTUAL |
 No hay horarios disponibles
 | Actividades Virtuales - GRIT CARDIO |
+No hay horarios disponibles
+| Actividades Virtuales - GRIT STRENGHT |
+No hay horarios disponibles
+| Actividades Virtuales - GRIT ATHLETIC |
 No hay horarios disponibles
 | Ciclo Indoor Virtual - Ciclo indoor virtual |
 [Botón: 07:15]
@@ -354,8 +359,8 @@ No hay horarios disponibles
 ### OCUPACIÓN SALA DE MUSCULACIÓN
 Ver ocupación de 7 días anteriores
 ## Sala de musculación - La Ribera
-Día. 23 de Noviembre de 2026
-12:52 34 plazas ocupadas de 65 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:29 32 plazas ocupadas de 65 totales en el gimnasio
 ###
 ### HORARIOS
 TEMPORADA DE INVIERNO - (octubre a mayo)
@@ -466,23 +471,24 @@ Centro Deportivo con Frontón largo para la práctica de deportes de pelota, fú
 A continuación puede ver la disponibilidad de las actividades de la instalación, haciendo clic en cualquier horario en verde el sistema le llevará directamente a la compra del producto. Recuerde que si desea comprar entrada para más de un usuario deberá de hacerlo desde el módulo que puede ver a su derecha.
 | A la Carta - Sala Ajedrez |
 No hay horarios disponibles
-| Actividades Virtuales - CORE VIRTUAL |
-[Botón: 13:00]
-[Botón: 15:00]
-| Actividades Virtuales - BODYPUMP VIRTUAL |
-[Botón: 07:45]
-[Botón: 14:00]
-[Botón: 16:45]
-[Botón: 19:15]
-[Botón: 20:30]
 | Actividades Virtuales - GRIT ATHLETIC |
-[Botón: 07:05]
+No hay horarios disponibles
 | Actividades Virtuales - GRIT CARDIO |
 No hay horarios disponibles
 | Actividades Virtuales - GRIT STRENGTH |
 No hay horarios disponibles
 | Actividades Virtuales - BODYCOMBAT VIRTUAL |
+[Botón: 07:05]
 [Botón: 15:45]
+[Botón: 20:15]
+| Actividades Virtuales - CORE VIRTUAL |
+[Botón: 13:00]
+[Botón: 15:00]
+| Actividades Virtuales - BODYPUMP VIRTUAL |
+[Botón: 08:00]
+[Botón: 14:00]
+[Botón: 16:45]
+[Botón: 19:15]
 | Frontones - Entrada pista completa frontón Las Gaunas HORAS VALLE |
 No hay horarios disponibles
 | Frontones - Entrada Simple Frontón |
@@ -493,11 +499,21 @@ No hay horarios disponibles
 No hay horarios disponibles
 | Musculación - Gimnasio Gaunas |
 No hay horarios disponibles
+| Zarandeo 2026 - Bono Zarandeo |
+No hay horarios disponibles
+| Zarandeo 2026 - Zarandeo Aeróbic |
+No hay horarios disponibles
+| Zarandeo 2026 - Zarandeo Bodycombat |
+No hay horarios disponibles
+| Zarandeo 2026 - Zarandeo Bodypump |
+No hay horarios disponibles
+| Zarandeo 2026 - Zarandeo Zumba |
+No hay horarios disponibles
 ### OCUPACIÓN SALA DE MUSCULACIÓN
 Ver ocupación de 7 días anteriores
 ## Sala de musculación - Las Gaunas
-Día. 23 de Noviembre de 2026
-12:52 0 plazas ocupadas de 40 totales en el gimnasio
+Día. 09 de Diciembre de 2026
+10:29 25 plazas ocupadas de 40 totales en el gimnasio
 ###
 ### HORARIOS
 TEMPORADA DE INVIERNO - (octubre a junio)
@@ -522,6 +538,7 @@ Domingos y festivos de 8.00 a 15.00
 - FRONTONES
 - MUSCULACIóN
 - ACTIVIDADES VIRTUALES
+- ZARANDEO 2026
 - SALAS DE MUSCULACIóN
 - PISCINA
 ### EDADES, AFOROS EN CADA UNO DE LOS ESPACIOS DE LA INSTALACIÓN
@@ -596,33 +613,6 @@ Toboganes de verano
 De 12 a 14:30 y de 16:00 a 20:00 h.
 ### DISPONIBILIDAD
 A continuación puede ver la disponibilidad de las actividades de la instalación, haciendo clic en cualquier horario en verde el sistema le llevará directamente a la compra del producto. Recuerde que si desea comprar entrada para más de un usuario deberá de hacerlo desde el módulo que puede ver a su derecha.
-| Frontones - Entrada pista completa Frontón 1 |
-[Botón: 12:00]
-[Botón: 14:00]
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Frontones - Entrada pista completa Frontón 1 HORAS VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-[Botón: 19:00]
-| Frontones - Entrada Simple Frontón 1 |
-[Botón: 12:00]
-[Botón: 14:00]
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
 | Frontones - Horas Valle Frontón 1 |
 [Botón: 09:00]
 [Botón: 10:00]
@@ -631,7 +621,6 @@ A continuación puede ver la disponibilidad de las actividades de la instalació
 [Botón: 13:00]
 [Botón: 14:00]
 [Botón: 15:00]
-[Botón: 19:00]
 | Frontones - Entrada pista completa Frontón 2 |
 [Botón: 16:00]
 [Botón: 17:00]
@@ -648,6 +637,8 @@ A continuación puede ver la disponibilidad de las actividades de la instalació
 [Botón: 14:00]
 [Botón: 15:00]
 [Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
 | Frontones - Entrada Simple Frontón 2 |
 [Botón: 16:00]
 [Botón: 17:00]
@@ -664,6 +655,97 @@ A continuación puede ver la disponibilidad de las actividades de la instalació
 [Botón: 14:00]
 [Botón: 15:00]
 [Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+| Frontones - Entrada pista completa Frontón 1 |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Frontones - Entrada pista completa Frontón 1 HORAS VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+| Frontones - Entrada Simple Frontón 1 |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Pádel - Pista de Pádel 5 pista completa |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Pádel - Pista de Pádel 5 pista completa VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+| Pádel - Pista de Pádel 6 |
+No hay horarios disponibles
+| Pádel - Pista de Pádel 1 |
+No hay horarios disponibles
+| Pádel - Pista de Pádel 6 pista completa |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Pádel - Pista de Pádel 1 pista completa |
+[Botón: 16:00]
+[Botón: 17:30]
+[Botón: 19:00]
+[Botón: 20:30]
+| Pádel - Pista de Pádel 6 pista completa VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+| Pádel - Pista de Pádel 1 pista completa VALLE |
+[Botón: 08:30]
+[Botón: 10:00]
+[Botón: 11:30]
+[Botón: 13:00]
+[Botón: 14:30]
+| Pádel - Pista de Pádel 2 |
+No hay horarios disponibles
+| Pádel - Pista de Pádel 2 pista completa |
+[Botón: 09:30]
+[Botón: 10:30]
+[Botón: 11:30]
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Pádel - Pista de Pádel 2 pista completa VALLE |
+[Botón: 09:30]
+[Botón: 10:30]
+[Botón: 11:30]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
 | Pádel - Pista de Pádel 3 |
 No hay horarios disponibles
 | Pádel - Pista de Pádel 3 pista completa |
@@ -703,137 +785,6 @@ No hay horarios disponibles
 [Botón: 14:30]
 | Pádel - Pista de Pádel 5 |
 No hay horarios disponibles
-| Pádel - Pista de Pádel 5 pista completa |
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Pádel - Pista de Pádel 5 pista completa VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-| Pádel - Pista de Pádel 6 |
-No hay horarios disponibles
-| Pádel - Pista de Pádel 6 pista completa |
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Pádel - Pista de Pádel 1 |
-No hay horarios disponibles
-| Pádel - Pista de Pádel 6 pista completa VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-| Pádel - Pista de Pádel 1 pista completa |
-[Botón: 16:00]
-[Botón: 17:30]
-[Botón: 19:00]
-[Botón: 20:30]
-| Pádel - Pista de Pádel 1 pista completa VALLE |
-[Botón: 08:30]
-[Botón: 10:00]
-[Botón: 11:30]
-[Botón: 13:00]
-[Botón: 14:30]
-| Pádel - Pista de Pádel 2 |
-No hay horarios disponibles
-| Pádel - Pista de Pádel 2 pista completa |
-[Botón: 09:30]
-[Botón: 10:30]
-[Botón: 11:30]
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Pádel - Pista de Pádel 2 pista completa VALLE |
-[Botón: 09:30]
-[Botón: 10:30]
-[Botón: 11:30]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Tenis - Pista 2 tenis pista completa Horas VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:30]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-| Tenis - Pista Tenis 7 |
-No hay horarios disponibles
-| Tenis - Pista Tenis 2 |
-No hay horarios disponibles
-| Tenis - Pista 8 tenis pista completa |
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Tenis - Pista 3 tenis pista completa |
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Tenis - Pista 8 tenis pista completa Horas VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-[Botón: 20:00]
-| Tenis - Pista 3 tenis pista completa Horas VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
-[Botón: 17:00]
-| Tenis - Pista Tenis 8 |
-No hay horarios disponibles
-| Tenis - Pista Tenis 3 |
-No hay horarios disponibles
-| Tenis - Pista 4 tenis pista completa |
-[Botón: 16:00]
-[Botón: 17:00]
-[Botón: 18:00]
-[Botón: 19:00]
-[Botón: 20:00]
-[Botón: 21:00]
-| Tenis - Pista 4 tenis pista completa Horas VALLE |
-[Botón: 09:00]
-[Botón: 10:00]
-[Botón: 11:00]
-[Botón: 12:00]
-[Botón: 13:00]
-[Botón: 14:00]
-[Botón: 15:00]
 | Tenis - Pista Tenis 4 |
 No hay horarios disponibles
 | Tenis - Pista 5 tenis pista completa |
@@ -851,7 +802,6 @@ No hay horarios disponibles
 [Botón: 13:00]
 [Botón: 14:00]
 [Botón: 15:00]
-[Botón: 20:00]
 | Tenis - Pista Tenis 5 |
 No hay horarios disponibles
 | Tenis - Pista 6 tenis pista completa |
@@ -913,7 +863,67 @@ No hay horarios disponibles
 [Botón: 13:00]
 [Botón: 14:00]
 [Botón: 15:00]
+| Tenis - Pista 2 tenis pista completa Horas VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:30]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+| Tenis - Pista Tenis 7 |
+No hay horarios disponibles
+| Tenis - Pista Tenis 2 |
+No hay horarios disponibles
+| Tenis - Pista 8 tenis pista completa |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
 [Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Tenis - Pista 3 tenis pista completa |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Tenis - Pista 8 tenis pista completa Horas VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+| Tenis - Pista 3 tenis pista completa Horas VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
+[Botón: 17:00]
+| Tenis - Pista Tenis 8 |
+No hay horarios disponibles
+| Tenis - Pista Tenis 3 |
+No hay horarios disponibles
+| Tenis - Pista 4 tenis pista completa |
+[Botón: 16:00]
+[Botón: 17:00]
+[Botón: 18:00]
+[Botón: 19:00]
+[Botón: 20:00]
+[Botón: 21:00]
+| Tenis - Pista 4 tenis pista completa Horas VALLE |
+[Botón: 09:00]
+[Botón: 10:00]
+[Botón: 11:00]
+[Botón: 12:00]
+[Botón: 13:00]
+[Botón: 14:00]
+[Botón: 15:00]
 ###
 ### TARIFAS
 - A LA CARTA

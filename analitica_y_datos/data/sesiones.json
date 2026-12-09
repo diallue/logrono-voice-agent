@@ -23,17 +23,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consultar los cursos inscritos asociados a su DNI.",
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "cursos",
-        "dni",
-        "pilates",
-        "lobete"
-      ],
-      "procesado": true
+        "cursos"
+      ]
     }
   },
   {
@@ -241,16 +238,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio del abono anual",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "tarifas",
-        "abonos",
-        "abono anual"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -310,16 +305,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consulta no identificada durante la navegación por las opciones de tarifas y abonos.",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "tarifas",
-        "abonos",
-        "menu"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -601,15 +594,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "El usuario pronuncia una palabra no reconocida y el sistema lo deriva a instalaciones.",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "instalaciones",
-        "transcripcion"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -734,17 +726,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar horarios y disponibilidad de Las Gaunas y del C.D.M. Lobete.",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "instalaciones",
-        "horarios",
-        "aforo",
-        "gimnasio"
-      ],
-      "procesado": true
+        "instalaciones"
+      ]
     }
   },
   {
@@ -1289,17 +1278,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Actividades e Inscripciones",
-      "intencion": "Consultar información sobre clases y actividades acuáticas, sus horarios, tarifas y transporte.",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "procesado": true,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "natación",
-        "actividades acuáticas",
-        "las gaunas",
-        "horarios"
-      ],
-      "procesado": true
+        "instalaciones"
+      ]
     }
   },
   {
@@ -1324,15 +1310,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Llamada cortada durante el menú de bienvenida sin llegar a formular consulta.",
-      "resuelta": false,
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "llamada cortada",
-        "bienvenida"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -1619,12 +1604,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
       "resuelta": true,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "tarifas"
+      ]
     }
   },
   {
@@ -1638,12 +1625,14 @@
     "num_turnos": 0,
     "dialogo": [],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -1657,12 +1646,14 @@
     "num_turnos": 0,
     "dialogo": [],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
-      "resuelta": true,
+      "procesado": true,
+      "categoria_principal": "Llamada sin consulta",
+      "intencion": "El usuario colgó durante el saludo inicial.",
+      "resuelta": false,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "abandono_inicial"
+      ]
     }
   },
   {
@@ -1746,12 +1737,14 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
+      "procesado": true,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
       "resuelta": true,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "instalaciones"
+      ]
     }
   },
   {
@@ -1955,12 +1948,51 @@
       }
     ],
     "analitica_ia": {
-      "procesado": false,
-      "categoria_principal": "Pendiente de análisis nocturno",
-      "intencion": "",
+      "procesado": true,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "resuelta": false,
+      "friccion_detectada": false,
+      "tags": [
+        "instalaciones"
+      ]
+    }
+  },
+  {
+    "session_id": "ses_fe3b589a54",
+    "sala": "console-027f48de",
+    "fecha_inicio": "2026-12-09T11:52:43",
+    "fecha_fin": "2026-12-09T11:53:43",
+    "duracion_seg": 59.4,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 3,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "¡Hola! Bienvenido a Logroño Deporte. Para hacer una consulta sobre tarifas o abonos, pulse o diga 1; para hacer una consulta sobre reservas, anulaciones o código localizador, pulse o diga",
+        "hora": "11:52:46"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Molina de Segura",
+        "hora": "11:53:00"
+      },
+      {
+        "rol": "agente",
+        "texto": "Disculpa, no te he entendido bien. ¿Podrías repetir tu consulta o prefieres que te repita las opciones del menú?",
+        "hora": "11:53:00"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
       "resuelta": true,
       "friccion_detectada": false,
-      "tags": []
+      "tags": [
+        "tarifas"
+      ]
     }
   }
 ]

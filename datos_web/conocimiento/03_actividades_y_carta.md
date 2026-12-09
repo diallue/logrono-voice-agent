@@ -170,6 +170,8 @@ Las actividades virtuales no incluyen cobertura de seguro médico de Logroño De
 ## HORARIOS
 ### TEMPORADA
 ### DESCARGAR PLANNING DE ACTIVIDADES VIRTUALES TEMPORADA 2026-27
+### NAVIDAD
+### DESCARGAR PLANNING DE ACTIVIDADES VIRTUALES DE NAVIDAD 2026
 ## Compras y reservas
 ﻿
 - COMPRAR
