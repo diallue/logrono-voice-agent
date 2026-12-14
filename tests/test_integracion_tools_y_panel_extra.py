@@ -1,11 +1,12 @@
 import asyncio
 from unittest.mock import MagicMock
+
 from fastapi.testclient import TestClient
 
-import tools.tool_instalaciones as mod_inst
-import tools.tool_abonados_dni as mod_dni
-import tools as mod_tools_init
 import panel_administracion.app as panel_app
+import tools as mod_tools_init
+import tools.tool_abonados_dni as mod_dni
+import tools.tool_instalaciones as mod_inst
 from tools import LogronoDeporteTools
 
 client = TestClient(panel_app.app)
@@ -64,7 +65,7 @@ def test_buscar_actividad_deportiva_por_centros(monkeypatch):
 
     def fake_get(url, params=None, **kwargs):
         if url.endswith("/instalacion/search"):
-            return MagicMock(status_code=200, text="ok", json=lambda: [])
+            return MagicMock(status_code=200, text="ok", json=list)
         return MagicMock(status_code=200, text="ok", json=lambda: cursos)
 
     monkeypatch.setattr(mod_inst.requests, "get", fake_get)

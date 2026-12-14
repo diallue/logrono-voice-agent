@@ -1,15 +1,17 @@
-import os
-import re
 import asyncio
 import logging
+import os
+import re
+import time
+
 import requests
 import urllib3
 from livekit.agents import function_tool
 
-from tools.utils import normalizar_texto, obtener_raiz
 from datos_web.buscador_local import buscar_en_md_locales
 from datos_web.conversor_md import html_a_markdown
 from datos_web.ubicaciones import buscar_ubicacion, formatear_ubicacion_voz
+from tools.utils import normalizar_texto, obtener_raiz
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 logger = logging.getLogger("tools.instalaciones")
@@ -27,6 +29,9 @@ _REGEX_AFORO_SALA = re.compile(
     r"Sala de musculaci[oó]n\s*-\s*([^\n]+)\n([^\n]+)\n(\d{1,2}:\d{2})\s+(\d+)\s+plazas ocupadas de\s+(\d+)\s+totales",
     re.IGNORECASE,
 )
+
+_CACHE_AFORO_TTL_SEG = 60.0
+_CACHE_AFORO: dict[str, object] = {"ts": 0.0, "fn": None, "coincidencias": []}
 
 
 def _formatear_cursillo(curso: dict, incluir_centro: bool = False) -> str:
@@ -189,36 +194,43 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str) -> str:
 
 
 def _obtener_ocupacion_gimnasios_vivo(instalacion: str = "") -> str:
-    """Consulta en directo el contador de ocupación actual de las salas de musculación."""
+    """Consulta en directo (con caché de 60s) el contador de ocupación de las salas de musculación."""
     try:
-        resp = requests.get(URL_OCUPACION_GIMNASIOS, timeout=5, verify=False)
-        if resp.status_code != 200:
-            raise ConnectionError(f"HTTP {resp.status_code}")
+        ahora = time.monotonic()
+        if (
+            _CACHE_AFORO["fn"] is requests.get
+            and _CACHE_AFORO["coincidencias"]
+            and (ahora - float(_CACHE_AFORO["ts"])) < _CACHE_AFORO_TTL_SEG
+        ):
+            coincidencias = list(_CACHE_AFORO["coincidencias"])
+        else:
+            resp = requests.get(URL_OCUPACION_GIMNASIOS, timeout=5, verify=False)
+            if resp.status_code != 200:
+                raise ConnectionError(f"HTTP {resp.status_code}")
+            md = html_a_markdown(resp.text)
+            coincidencias = _REGEX_AFORO_SALA.findall(md)
+            if coincidencias:
+                _CACHE_AFORO.update({"ts": ahora, "fn": requests.get, "coincidencias": coincidencias})
+                filtro = normalizar_texto(instalacion)
+                salas_info: list[str] = []
 
-        md = html_a_markdown(resp.text)
-        coincidencias = _REGEX_AFORO_SALA.findall(md)
+                for nombre_sala, dia_texto, hora, ocupadas_str, totales_str in coincidencias:
+                    if filtro and filtro not in normalizar_texto(nombre_sala):
+                        continue
+                    ocupadas = int(ocupadas_str)
+                    totales = int(totales_str)
+                    libres = max(0, totales - ocupadas)
+                    salas_info.append(
+                        f"C.D.M. {nombre_sala.strip()}: {ocupadas} plazas ocupadas de {totales} "
+                        f"({libres} plazas libres a las {hora})"
+                    )
 
-        if coincidencias:
-            filtro = normalizar_texto(instalacion)
-            salas_info: list[str] = []
-
-            for nombre_sala, dia_texto, hora, ocupadas_str, totales_str in coincidencias:
-                if filtro and filtro not in normalizar_texto(nombre_sala):
-                    continue
-                ocupadas = int(ocupadas_str)
-                totales = int(totales_str)
-                libres = max(0, totales - ocupadas)
-                salas_info.append(
-                    f"C.D.M. {nombre_sala.strip()}: {ocupadas} plazas ocupadas de {totales} "
-                    f"({libres} plazas libres a las {hora})"
-                )
-
-            if salas_info:
-                return (
-                    "Ocupación en tiempo real de las salas de musculación: "
-                    + "; ".join(salas_info)
-                    + ". El acceso es directo con carnet de abonado o código QR sin reserva previa mientras haya plazas libres."
-                )
+                if salas_info:
+                    return (
+                        "Ocupación en tiempo real de las salas de musculación: "
+                        + "; ".join(salas_info)
+                        + ". El acceso es directo con carnet de abonado o código QR sin reserva previa mientras haya plazas libres."
+                    )
     except Exception as e:
         logger.warning(f"No se pudo obtener ocupación en vivo ({e}). Mostrando aforos oficiales.")
 

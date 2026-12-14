@@ -1,15 +1,17 @@
-import io
-import os
 import csv
+import io
 import logging
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
+import os
+from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import TimeoutError as FuturesTimeoutError
 from pathlib import Path
-from dotenv import load_dotenv
-from pypdf import PdfReader
+
 from docx import Document
-from openpyxl import load_workbook
+from dotenv import load_dotenv
 from google import genai
 from google.genai import types
+from openpyxl import load_workbook
+from pypdf import PdfReader
 
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=True)
 logger = logging.getLogger("procesador_archivos")

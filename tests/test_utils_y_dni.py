@@ -1,15 +1,16 @@
 import asyncio
+
 import pytest
 
+import tools.tool_abonados_dni as mod_dni
+from tools import LogronoDeporteTools
 from tools.utils import (
-    normalizar_texto,
-    limpiar_dni,
     es_dni_valido,
     formatear_dni_voz,
+    limpiar_dni,
+    normalizar_texto,
     obtener_raiz,
 )
-from tools import LogronoDeporteTools
-import tools.tool_abonados_dni as mod_dni
 
 
 @pytest.mark.parametrize(

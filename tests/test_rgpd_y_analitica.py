@@ -1,5 +1,8 @@
 from analitica_y_datos.anonimizador_rgpd import anonimizar_texto, generar_hash_abonado
-from analitica_y_datos.batch_analitico import _analizar_por_reglas_locales, _analizar_con_gemini
+from analitica_y_datos.batch_analitico import (
+    _analizar_con_gemini,
+    _analizar_por_reglas_locales,
+)
 
 
 def test_anonimizar_datos_personales():

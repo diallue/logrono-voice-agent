@@ -23,14 +23,17 @@
       }
     ],
     "analitica_ia": {
-      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "intencion": "Consultar los cursos en los que está inscrito el usuario con su DNI.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "cursos"
-      ]
+        "cursos",
+        "dni",
+        "pilates",
+        "lobete"
+      ],
+      "procesado": true
     }
   },
   {
@@ -104,14 +107,17 @@
       }
     ],
     "analitica_ia": {
-      "procesado": true,
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "intencion": "Consultar la ocupación actual del gimnasio de Lobete.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "instalaciones"
-      ]
+        "gimnasio",
+        "lobete",
+        "aforo",
+        "ocupacion"
+      ],
+      "procesado": true
     }
   },
   {

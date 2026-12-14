@@ -1,5 +1,5 @@
-import re
 import hashlib
+import re
 
 _REGEX_DNI_NIE = re.compile(
     r"\b(?:[XYZ][\s\-\.]?(?:\d[\s\-\.]?){7}|(?:\d[\s\-\.]?){8})[A-Z]\b",

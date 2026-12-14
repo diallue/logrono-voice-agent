@@ -1,9 +1,11 @@
-import os
 import asyncio
 import logging
+import os
+
 import requests
 import urllib3
 from livekit.agents import function_tool
+
 from analitica_y_datos.database import guardar_valoracion_db
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -59,7 +61,7 @@ class ToolValoraciones:
             f"{comentario} [{' | '.join(etiquetas)}]" if etiquetas else comentario
         )
 
-        logger.info(f"[TOOL] registrar_valoracion -> nota={puntuacion}/5 | inst='{instalacion}' | act='{actividad}' | dni_sesion='{dni_sesion}' | comentario='{comentario}'")
+        logger.info(f"[TOOL] registrar_valoracion -> nota={puntuacion}/5 | inst='{instalacion}' | act='{actividad}' | dni_verificado={bool(dni_sesion)} | comentario='{comentario}'")
         valoracion_url = os.getenv("VALORACION_API_URL", "https://valoracion-api.logronodeporte.es")
 
         exito = False

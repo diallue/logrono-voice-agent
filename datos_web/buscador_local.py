@@ -52,19 +52,22 @@ def buscar_en_md_locales(palabras: list[str], raices: list[str]) -> tuple[int, l
 
         for frag in _dividir_en_fragmentos(contenido):
             lineas = frag.splitlines()
-            encabezado_norm = _normalizar_texto(" ".join(lineas[:3])) if lineas else ""
+            enc_archivo = _normalizar_texto(lineas[0]) if lineas else ""
+            enc_seccion = _normalizar_texto(" ".join(lineas[1:4])) if len(lineas) > 1 else ""
             cuerpo_norm = _normalizar_texto(frag)
 
-            puntos = 8 if "RESUMEN OFICIAL VERIFICADO" in encabezado_norm else 0
+            puntos = 14 if "RESUMEN OFICIAL VERIFICADO" in enc_seccion else 0
 
             for p in palabras:
-                if p in encabezado_norm:
+                if p in enc_seccion:
                     puntos += 10
+                elif p in enc_archivo:
+                    puntos += 4
                 if p in cuerpo_norm:
                     puntos += 5
 
             for r in raices:
-                if r in encabezado_norm:
+                if r in enc_seccion:
                     puntos += 5
                 elif r in cuerpo_norm:
                     puntos += 2

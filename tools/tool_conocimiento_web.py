@@ -1,24 +1,25 @@
-import re
 import asyncio
 import logging
+import re
+
 from livekit.agents import function_tool
 
-from tools.utils import normalizar_texto, obtener_raiz
 from datos_web.buscador_local import buscar_en_md_locales
-from datos_web.buscador_web import cargar_catalogo_urls, buscar_en_web_en_vivo
+from datos_web.buscador_web import buscar_en_web_en_vivo, cargar_catalogo_urls
+from tools.utils import normalizar_texto, obtener_raiz
 
 logger = logging.getLogger("tools.conocimiento_web")
 
 _STOPWORDS_CONSULTA = {
-    "PARA", "COMO", "CUAL", "CUALES", "DONDE", "CUANDO", "TIENE", "TIENEN",
-    "LOGRONO", "DEPORTE", "SOBRE", "QUIERO", "SABER", "PUEDO", "PUEDE",
-    "HACER", "TENGO", "HAY", "QUE", "UNA", "UNO", "LOS", "LAS", "CON",
-    "POR", "SIN", "MIS", "SUS", "ESTA", "ESTE",
+    "PARA", "COMO", "CUAL", "CUALES", "DONDE", "CUANDO", "CUANTO", "CUANTA",
+    "TIENE", "TIENEN", "LOGRONO", "DEPORTE", "SOBRE", "QUIERO", "SABER",
+    "PUEDO", "PUEDE", "HACER", "TENGO", "HAY", "QUE", "UNA", "UNO", "LOS",
+    "LAS", "CON", "POR", "SIN", "MIS", "SUS", "ESTA", "ESTE",
 }
 
 _SINONIMOS_BUSQUEDA: dict[str, tuple[str, ...]] = {
-    "GIMNASIO": ("MUSCULACION", "SALAS"),
-    "GIMNASIOS": ("MUSCULACION", "SALAS"),
+    "GIMNASIO": ("MUSCULACION",),
+    "GIMNASIOS": ("MUSCULACION",),
     "PESAS": ("MUSCULACION",),
     "SAUNA": ("HIDROTERMAL", "BALNEARIO"),
     "SPA": ("HIDROTERMAL", "BALNEARIO"),
@@ -26,9 +27,9 @@ _SINONIMOS_BUSQUEDA: dict[str, tuple[str, ...]] = {
     "SPINNING": ("CICLO", "INDOOR"),
     "PRECIO": ("TARIFAS", "ABONO"),
     "PRECIOS": ("TARIFAS", "ABONO"),
-    "VALE": ("TARIFAS",),
-    "CUESTA": ("TARIFAS",),
-    "COSTE": ("TARIFAS",),
+    "VALE": ("TARIFAS", "PRECIO"),
+    "CUESTA": ("TARIFAS", "PRECIO"),
+    "COSTE": ("TARIFAS", "PRECIO"),
     "BARATO": ("TARIFAS", "ABONO"),
     "MENSUAL": ("MUSCULACION", "ABONO"),
     "BAJA": ("RENUNCIA", "TRAMITES"),
@@ -36,10 +37,14 @@ _SINONIMOS_BUSQUEDA: dict[str, tuple[str, ...]] = {
     "DOMICILIACION": ("SEPA", "CUENTA"),
 }
 
+_REEMPLAZOS_PRECIO = {"VALE", "CUESTA", "COSTE"}
+
 
 def _expandir_palabras(palabras: list[str]) -> list[str]:
-    ampliadas = list(palabras)
+    ampliadas: list[str] = []
     for p in palabras:
+        if p not in _REEMPLAZOS_PRECIO and p not in ampliadas:
+            ampliadas.append(p)
         for extra in _SINONIMOS_BUSQUEDA.get(p, ()):
             if extra not in ampliadas:
                 ampliadas.append(extra)

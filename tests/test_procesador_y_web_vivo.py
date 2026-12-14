@@ -1,11 +1,12 @@
-import io
 import asyncio
+import io
 from unittest.mock import MagicMock
+
 from docx import Document
 from openpyxl import Workbook
 
-import datos_web.procesador_archivos as proc
 import datos_web.buscador_web as bweb
+import datos_web.procesador_archivos as proc
 import tools.tool_conocimiento_web as mod_web
 from tools import LogronoDeporteTools
 
@@ -45,7 +46,7 @@ def test_procesador_excel_real():
 
 
 def test_procesador_csv_y_limites_seguridad():
-    csv_bytes = "Centro,Aforo\nLobete,50\nLa Ribera,65\n".encode("utf-8")
+    csv_bytes = b"Centro,Aforo\nLobete,50\nLa Ribera,65\n"
     md = proc.procesar_archivo_binario(csv_bytes, "https://ejemplo.es/aforos.csv")
     assert "| Centro | Aforo |" in md
     assert "| Lobete | 50 |" in md
@@ -98,7 +99,7 @@ def test_tool_conocimiento_web_niveles_y_sin_resultados(monkeypatch):
     herramientas = LogronoDeporteTools()
 
     monkeypatch.setattr(mod_web, "buscar_en_md_locales", lambda *_: (20, ["# Tarifas\nAbono 120,60 €"]))
-    monkeypatch.setattr(mod_web, "cargar_catalogo_urls", lambda: {})
+    monkeypatch.setattr(mod_web, "cargar_catalogo_urls", dict)
     res_local = asyncio.run(herramientas.consultar_web_logrono_deporte("cuanto cuesta el abono"))
     assert "120,60 €" in res_local
 

@@ -1,10 +1,9 @@
 import asyncio
 import json
 from types import SimpleNamespace
-import pytest
 
-import analitica_y_datos.database as db
 import analitica_y_datos.batch_analitico as batch
+import analitica_y_datos.database as db
 
 
 class _FakeAsyncCollection:

@@ -1,12 +1,16 @@
-import re
 import json
 import logging
+import re
 from pathlib import Path
+
 import requests
 import urllib3
 
 from datos_web.conversor_md import html_a_markdown
-from datos_web.procesador_archivos import EXTENSIONES_DOCUMENTOS, procesar_archivo_binario
+from datos_web.procesador_archivos import (
+    EXTENSIONES_DOCUMENTOS,
+    procesar_archivo_binario,
+)
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 logger = logging.getLogger("datos_web.buscador_web")

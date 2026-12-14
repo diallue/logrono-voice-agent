@@ -1,6 +1,6 @@
 # Tarifas 2026 y Modalidades de Abono de Logroño Deporte
 
----
+--- 
 
 ## Resumen Oficial Verificado
 Modalidades de alta en Logroño Deporte:

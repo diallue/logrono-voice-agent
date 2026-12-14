@@ -1,33 +1,69 @@
-import sys
 import asyncio
+import os
+import secrets
+import sys
+import time
+import uuid
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
-from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import HTMLResponse, FileResponse
+
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse, HTMLResponse
+from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from pydantic import BaseModel
 
 RUTA_RAIZ = Path(__file__).resolve().parent.parent
 if str(RUTA_RAIZ) not in sys.path:
     sys.path.insert(0, str(RUTA_RAIZ))
 
+from analitica_y_datos.batch_analitico import ejecutar_batch_nocturno
 from analitica_y_datos.database import (
     obtener_sesiones_guardadas,
     obtener_valoraciones_guardadas,
 )
-from analitica_y_datos.batch_analitico import ejecutar_batch_nocturno
 from datos_web.sincronizar_web import RUTA_CONOCIMIENTO, sincronizar_conocimiento
 
 RUTA_TEMPLATES = Path(__file__).resolve().parent / "templates"
+_SECURITY = HTTPBasic(auto_error=False)
+_RATE_LIMIT_VENTANA_SEG = 3600
+_RATE_LIMIT_MAX_LLAMADAS = 15
+_HISTORIAL_TOKENS_IP: dict[str, list[float]] = defaultdict(list)
 
 app = FastAPI(
     title="Panel de Administración — Agente de Voz Logroño Deporte",
-    version="1.0.0",
+    version="1.1.0",
 )
 
 
 class ContenidoMarkdown(BaseModel):
     contenido: str
+
+
+def _verificar_admin(credenciales: HTTPBasicCredentials | None = Depends(_SECURITY)) -> str:
+    """Protege el panel si PANEL_PASSWORD está definido en .env; en local sin contraseña permite acceso."""
+    clave_esperada = os.getenv("PANEL_PASSWORD", "").strip()
+    if not clave_esperada:
+        return "local"
+
+    usuario_esperado = os.getenv("PANEL_USER", "admin").strip() or "admin"
+    if credenciales is None:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Autenticación requerida para acceder al panel.",
+            headers={"WWW-Authenticate": 'Basic realm="Panel Logrono Deporte"'},
+        )
+
+    user_ok = secrets.compare_digest(credenciales.username.encode("utf-8"), usuario_esperado.encode("utf-8"))
+    pass_ok = secrets.compare_digest(credenciales.password.encode("utf-8"), clave_esperada.encode("utf-8"))
+    if not (user_ok and pass_ok):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Credenciales incorrectas.",
+            headers={"WWW-Authenticate": 'Basic realm="Panel Logrono Deporte"'},
+        )
+    return credenciales.username
 
 
 def _resolver_archivo_md(nombre_archivo: str) -> Path:
@@ -41,7 +77,7 @@ def _resolver_archivo_md(nombre_archivo: str) -> Path:
     return ruta
 
 
-@app.get("/", response_class=HTMLResponse)
+@app.get("/", response_class=HTMLResponse, dependencies=[Depends(_verificar_admin)])
 async def servir_dashboard():
     index_html = RUTA_TEMPLATES / "index.html"
     if index_html.exists():
@@ -53,7 +89,7 @@ async def servir_dashboard():
     )
 
 
-@app.get("/api/resumen")
+@app.get("/api/resumen", dependencies=[Depends(_verificar_admin)])
 async def obtener_resumen():
     sesiones = obtener_sesiones_guardadas()
     valoraciones = obtener_valoraciones_guardadas()
@@ -146,7 +182,7 @@ async def obtener_resumen():
     }
 
 
-@app.get("/api/sesiones")
+@app.get("/api/sesiones", dependencies=[Depends(_verificar_admin)])
 async def listar_sesiones(
     categoria: str | None = Query(default=None),
     solo_friccion: bool = Query(default=False),
@@ -169,14 +205,14 @@ async def listar_sesiones(
     return resultado
 
 
-@app.get("/api/valoraciones")
+@app.get("/api/valoraciones", dependencies=[Depends(_verificar_admin)])
 async def listar_valoraciones():
     valoraciones = obtener_valoraciones_guardadas()
     valoraciones.sort(key=lambda x: x.get("fecha", ""), reverse=True)
     return valoraciones
 
 
-@app.post("/api/analitica/ejecutar")
+@app.post("/api/analitica/ejecutar", dependencies=[Depends(_verificar_admin)])
 async def lanzar_batch_analitico(forzar: bool = Query(default=False)):
     procesadas = await asyncio.to_thread(ejecutar_batch_nocturno, forzar)
     return {
@@ -186,7 +222,7 @@ async def lanzar_batch_analitico(forzar: bool = Query(default=False)):
     }
 
 
-@app.get("/api/conocimiento")
+@app.get("/api/conocimiento", dependencies=[Depends(_verificar_admin)])
 async def listar_archivos_conocimiento():
     if not RUTA_CONOCIMIENTO.exists():
         return []
@@ -202,7 +238,7 @@ async def listar_archivos_conocimiento():
     return archivos
 
 
-@app.get("/api/conocimiento/{nombre_archivo}")
+@app.get("/api/conocimiento/{nombre_archivo}", dependencies=[Depends(_verificar_admin)])
 async def leer_archivo_conocimiento(nombre_archivo: str):
     ruta = _resolver_archivo_md(nombre_archivo)
     return {
@@ -211,7 +247,7 @@ async def leer_archivo_conocimiento(nombre_archivo: str):
     }
 
 
-@app.put("/api/conocimiento/{nombre_archivo}")
+@app.put("/api/conocimiento/{nombre_archivo}", dependencies=[Depends(_verificar_admin)])
 async def guardar_archivo_conocimiento(nombre_archivo: str, body: ContenidoMarkdown):
     ruta = _resolver_archivo_md(nombre_archivo)
     await asyncio.to_thread(ruta.write_text, body.contenido, "utf-8")
@@ -223,7 +259,7 @@ async def guardar_archivo_conocimiento(nombre_archivo: str, body: ContenidoMarkd
     }
 
 
-@app.post("/api/conocimiento/sincronizar")
+@app.post("/api/conocimiento/sincronizar", dependencies=[Depends(_verificar_admin)])
 async def lanzar_sincronizacion_web():
     await asyncio.to_thread(sincronizar_conocimiento)
     total_md = len(list(RUTA_CONOCIMIENTO.glob("*.md")))
@@ -233,7 +269,13 @@ async def lanzar_sincronizacion_web():
         "mensaje": f"Sincronización completada ({total_md} archivos Markdown actualizados).",
     }
 
-# --- LLAMADA WEB GRATUITA (/llamar) ---
+
+# --- RUTAS PÚBLICAS (/health, /llamar, /api/livekit-token) ---
+
+@app.get("/health")
+async def healthcheck():
+    return {"status": "ok"}
+
 
 @app.get("/llamar", response_class=HTMLResponse)
 async def servir_pagina_llamada():
@@ -244,13 +286,21 @@ async def servir_pagina_llamada():
 
 
 @app.get("/api/livekit-token")
-async def generar_token_llamada():
-    import os
-    import uuid
-    from dotenv import load_dotenv
+async def generar_token_llamada(request: Request):
     from livekit.api import AccessToken, VideoGrants
 
-    load_dotenv()
+    ip_cliente = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
+    if not ip_cliente:
+        ip_cliente = request.client.host if request.client else "desconocida"
+
+    ahora = time.time()
+    marcas = [t for t in _HISTORIAL_TOKENS_IP[ip_cliente] if ahora - t < _RATE_LIMIT_VENTANA_SEG]
+    if len(marcas) >= _RATE_LIMIT_MAX_LLAMADAS:
+        raise HTTPException(status_code=429, detail="Límite temporal de llamadas alcanzado. Inténtalo más tarde.")
+    marcas.append(ahora)
+    _HISTORIAL_TOKENS_IP[ip_cliente] = marcas
+
+    load_dotenv(RUTA_RAIZ / ".env")
     url = os.getenv("LIVEKIT_URL")
     api_key = os.getenv("LIVEKIT_API_KEY")
     api_secret = os.getenv("LIVEKIT_API_SECRET")

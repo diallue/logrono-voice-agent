@@ -3,8 +3,8 @@ from unittest.mock import MagicMock
 
 import tools.tool_instalaciones as mod_inst
 import tools.tool_valoraciones as mod_val
+from prompts import GREETING_MESSAGE, obtener_instrucciones_con_fecha
 from tools import LogronoDeporteTools
-from prompts import obtener_instrucciones_con_fecha, GREETING_MESSAGE
 
 
 def test_ocupacion_gimnasios_parseo_en_vivo(monkeypatch):
