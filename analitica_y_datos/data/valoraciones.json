@@ -18,5 +18,35 @@
     "actividad": "Aerocombat",
     "abonado_hash": "abo_a1a4571673",
     "enviada_api_oficial": false
+  },
+  {
+    "valoracion_id": "val_53dfea8f",
+    "fecha": "2026-12-15T12:28:15",
+    "puntuacion": 5,
+    "comentario": "Muy buenas instalaciones.",
+    "instalacion": "General",
+    "actividad": "General",
+    "abonado_hash": "anonimo",
+    "enviada_api_oficial": false
+  },
+  {
+    "valoracion_id": "val_5e9e0341",
+    "fecha": "2026-12-15T12:37:50",
+    "puntuacion": 1,
+    "comentario": "La piscina estaba muy sucia",
+    "instalacion": "piscina",
+    "actividad": "General",
+    "abonado_hash": "anonimo",
+    "enviada_api_oficial": false
+  },
+  {
+    "valoracion_id": "val_4a9ac2af",
+    "fecha": "2026-12-15T13:35:08",
+    "puntuacion": 4,
+    "comentario": "Porque está incluida, pero no tiene suficientes pistas.",
+    "instalacion": "C.D.M. Lobete",
+    "actividad": "General",
+    "abonado_hash": "anonimo",
+    "enviada_api_oficial": false
   }
 ]

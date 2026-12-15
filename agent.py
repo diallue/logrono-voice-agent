@@ -8,8 +8,8 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 from livekit import agents, rtc
-from livekit.agents import Agent, AgentServer, AgentSession
-from livekit.plugins import google
+from livekit.agents import Agent, AgentServer, AgentSession, RoomInputOptions
+from livekit.plugins import deepgram, google, noise_cancellation, silero
 
 from analitica_y_datos.database import guardar_sesion_llamada_db
 from prompts import GREETING_MESSAGE, obtener_instrucciones_con_fecha
@@ -20,46 +20,120 @@ load_dotenv(dotenv_path=Path(__file__).parent / ".env", override=True)
 logger = logging.getLogger("logrono-voice-agent")
 logger.setLevel(logging.INFO)
 
+_KEYTERMS_LOGRONO = [
+    "Logroño Deporte", "Lobete", "La Ribera", "Las Gaunas", "Las Norias", "Pradoviejo", "Varea", "El Cortijo", "La Grajera", "Chiribitas",
+    "Titín III", "El Revellín", "Valdegastea", "Murrieta", "Espartero", "Gonzalo de Berceo", "Vélez de Guevara", "hidrotermal", "musculación",
+    "localizador", "SEPA", "C.D.M", "CDM", "anular", "cancelar",
+]
+
 
 def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> list[dict]:
-    """Extrae el diálogo desde el historial real de LiveKit respetando el orden cronológico."""
+    """Reconstruye el diálogo en orden cronológico real desde session.history.items."""
     items = getattr(getattr(session, "history", None), "items", None) or []
-    turnos: list[dict] = []
+    ordenados: list[tuple[float, dict]] = []
 
-    for item in items:
+    for idx, item in enumerate(items):
         rol_raw = getattr(item, "role", "")
         if rol_raw not in ("user", "assistant"):
             continue
         texto = (getattr(item, "text_content", None) or "").strip()
         if not texto or texto == "Hola, acabo de llamar.":
             continue
-        ts = getattr(item, "created_at", None)
-        hora = (
+
+        creado = getattr(item, "created_at", None)
+        ts = float(creado) if isinstance(creado, (int, float)) else float(idx)
+        hora_txt = (
             datetime.fromtimestamp(ts).strftime("%H:%M:%S")
-            if isinstance(ts, (int, float)) and ts > 0
+            if isinstance(creado, (int, float)) and ts > 1_000_000
             else datetime.now().strftime("%H:%M:%S")
         )
-        turnos.append({
-            "rol": "usuario" if rol_raw == "user" else "agente",
-            "texto": texto,
-            "hora": hora,
-        })
+        ordenados.append((
+            ts,
+            {
+                "rol": "usuario" if rol_raw == "user" else "agente",
+                "texto": texto,
+                "hora": hora_txt,
+            },
+        ))
 
-    return turnos if turnos else respaldo
+    if ordenados:
+        ordenados.sort(key=lambda x: x[0])
+        return [turno for _, turno in ordenados]
+    return respaldo
+
+
+def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
+    """Construye la sesión de voz en modo 'modular' (STT+LLM+TTS) o 'realtime' (multimodal)."""
+    if modo == "realtime":
+        logger.info("[MODO] Iniciando sesión en modo MULTIMODAL REALTIME (gemini-3.8-live)")
+        return AgentSession(
+            llm=google.realtime.RealtimeModel(
+                model="gemini-3.8-live",
+                api_version="v1alpha",
+                api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
+                voice="Puck",
+                language="es-ES",
+                temperature=0.2,
+                instructions=instrucciones,
+                realtime_input_config=types.RealtimeInputConfig(
+                    automatic_activity_detection=types.AutomaticActivityDetection(
+                        start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_LOW,
+                        end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_LOW,
+                        prefix_padding_ms=250,
+                        silence_duration_ms=900,
+                    )
+                ),
+            ),
+        )
+
+    llm_model = os.getenv("GEMINI_LLM_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+    tts_model = os.getenv("DEEPGRAM_TTS_MODEL", "aura-2-carina-es").strip() or "aura-2-carina-es"
+    logger.info(f"[MODO] Iniciando sesión en modo MODULAR STREAMING (Nova-3 + {llm_model} + {tts_model})")
+    return AgentSession(
+        vad=silero.VAD.load(
+            activation_threshold=0.65,
+            min_speech_duration=0.12,
+            min_silence_duration=0.7,
+        ),
+        stt=deepgram.STT(
+            model="nova-3",
+            language="es",
+            smart_format=True,
+            punctuate=True,
+            keyterm=_KEYTERMS_LOGRONO,
+        ),
+        llm=google.LLM(
+            model=llm_model,
+            api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
+            temperature=0.2,
+        ),
+        tts=deepgram.TTS(
+            model=tts_model,
+        ),
+        min_endpointing_delay=0.95,
+        max_endpointing_delay=3.0,
+        min_interruption_duration=0.35,
+        min_interruption_words=1,
+        resume_false_interruption=False,
+    )
 
 
 class Assistant(Agent, LogronoDeporteTools):
-    def __init__(self) -> None:
+    def __init__(self, modo: str = "modular") -> None:
         super().__init__(instructions=obtener_instrucciones_con_fecha())
         LogronoDeporteTools.__init__(self)
+        self._modo_pipeline = modo
 
     async def on_enter(self) -> None:
-        logger.info("Agente conectado a la sala. Generando saludo y menú inicial...")
-        await asyncio.sleep(0.5)
-        await self.session.generate_reply(
-            user_input="Hola, acabo de llamar.",
-            instructions=f"Saluda al usuario inmediatamente diciendo exactamente este mensaje completo: '{GREETING_MESSAGE}'",
-        )
+        logger.info("Agente conectado a la sala. Emitiendo saludo inicial...")
+        await asyncio.sleep(0.4)
+        if self._modo_pipeline == "realtime":
+            await self.session.generate_reply(
+                user_input="Hola, acabo de llamar.",
+                instructions=f"Saluda al usuario inmediatamente diciendo exactamente este mensaje completo: '{GREETING_MESSAGE}'",
+            )
+        else:
+            await self.session.say(GREETING_MESSAGE, allow_interruptions=True)
 
 
 server = AgentServer()
@@ -69,33 +143,15 @@ server = AgentServer()
 async def my_agent(ctx: agents.JobContext):
     logger.info(f"Nueva solicitud de sala recibida: {ctx.room.name}")
 
+    modo = os.getenv("VOICE_PIPELINE_MODE", "modular").strip().lower()
     inicio_timestamp = time.time()
     inicio_iso = datetime.now().isoformat(timespec="seconds")
     turnos_respaldo: list[dict] = []
     herramientas_usadas: list[str] = []
 
-    asistente = Assistant()
+    asistente = Assistant(modo=modo)
     instrucciones_actuales = obtener_instrucciones_con_fecha()
-
-    session = AgentSession(
-        llm=google.realtime.RealtimeModel(
-            model="gemini-3.8-live",
-            api_version="v1alpha",
-            api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
-            voice="Puck",
-            language="es-ES",
-            temperature=0.2,
-            instructions=instrucciones_actuales,
-            realtime_input_config=types.RealtimeInputConfig(
-                automatic_activity_detection=types.AutomaticActivityDetection(
-                    start_of_speech_sensitivity=types.StartSensitivity.START_SENSITIVITY_LOW,
-                    end_of_speech_sensitivity=types.EndSensitivity.END_SENSITIVITY_LOW,
-                    prefix_padding_ms=250,
-                    silence_duration_ms=900,
-                )
-            ),
-        ),
-    )
+    session = _crear_sesion_voz(modo, instrucciones_actuales)
 
     @session.on("conversation_item_added")
     def on_conversation_item(event):
@@ -116,12 +172,12 @@ async def my_agent(ctx: agents.JobContext):
                 herramientas_usadas.append(fc.name)
 
     async def guardar_al_finalizar() -> None:
-        duracion = time.time() - inicio_timestamp
         turnos_finales = _extraer_turnos_ordenados(session, turnos_respaldo)
         if not turnos_finales:
-            logger.info(f"[DB] Sesión vacía en {ctx.room.name} ({duracion:.1f}s) descartada.")
+            logger.info(f"[SESION] Sala '{ctx.room.name}' cerrada sin turnos. No se guarda en BD.")
             return
 
+        duracion = time.time() - inicio_timestamp
         dni_actual = (
             str(asistente.sesion_abonado.get("dni", ""))
             if asistente.sesion_abonado.get("verificado")
@@ -153,6 +209,9 @@ async def my_agent(ctx: agents.JobContext):
     await session.start(
         room=ctx.room,
         agent=asistente,
+        room_input_options=RoomInputOptions(
+            noise_cancellation=noise_cancellation.BVC(),
+        ),
     )
 
 

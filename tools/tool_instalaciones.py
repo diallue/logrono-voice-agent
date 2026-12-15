@@ -23,6 +23,16 @@ _DIAS_SEMANA = [
     ("jueves", "Jueves"), ("viernes", "Viernes"), ("sabado", "Sábado"), ("domingo", "Domingo")
 ]
 
+_MAPA_DIAS = {
+    "LUNES": "lunes",
+    "MARTES": "martes",
+    "MIERCOLES": "miercoles",
+    "JUEVES": "jueves",
+    "VIERNES": "viernes",
+    "SABADO": "sabado",
+    "DOMINGO": "domingo",
+}
+
 _HORARIO_APERTURA_DEFECTO = "lunes a viernes de 08:00 a 22:00 y fines de semana de 09:00 a 21:00"
 
 _REGEX_AFORO_SALA = re.compile(
@@ -118,16 +128,51 @@ def _consultar_instalacion_gateway(base_url: str, nombre_buscado: str) -> str | 
     )
 
 
-def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str) -> str:
-    """Busca en qué instalaciones se imparte un deporte concreto mostrando variedad de centros."""
+def _cumple_filtros(
+    curso: dict,
+    instalacion: str = "",
+    dia_semana: str = "",
+    franja: str = "",
+) -> bool:
+    """Comprueba si un cursillo del Gateway encaja con los filtros opcionales del usuario."""
+    if instalacion:
+        centro = normalizar_texto(curso.get("descripcion_instalacion") or curso.get("instalacion") or "")
+        if normalizar_texto(instalacion) not in centro:
+            return False
+
+    if dia_semana:
+        dia_norm = normalizar_texto(dia_semana)
+        campos_pedidos = [campo for nombre, campo in _MAPA_DIAS.items() if nombre in dia_norm]
+        if campos_pedidos and not any(curso.get(campo) is True for campo in campos_pedidos):
+            return False
+
+    if franja:
+        franja_norm = normalizar_texto(franja)
+        hora_ini = str(curso.get("hora_inicio") or curso.get("hora_ini") or "").strip()
+        parte_hora = hora_ini.split(":")[0] if ":" in hora_ini else ""
+        if not parte_hora.isdigit():
+            return False
+        hora = int(parte_hora)
+        if "MANANA" in franja_norm and hora >= 14:
+            return False
+        if "TARDE" in franja_norm and hora < 14:
+            return False
+
+    return True
+
+
+def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalacion: str = "", dia_semana: str = "", franja: str = "",) -> str:
+    """Busca en qué instalaciones se imparte un deporte concreto aplicando filtros opcionales."""
     url_base = base_url.rstrip("/")
     busqueda = normalizar_texto(nombre_actividad)
     palabras = [p for p in busqueda.split() if len(p) > 2] or [busqueda]
     raices = [obtener_raiz(p) for p in palabras if len(p) >= 4]
+    hay_filtros = bool(instalacion or dia_semana or franja)
 
     resultados_gateway: list[str] = []
     vistos: set[str] = set()
     conteo_por_centro: dict[str, int] = {}
+    limite_por_centro = 6 if instalacion else 3
 
     try:
         r_inst = requests.get(f"{url_base}/instalacion/search", timeout=3.5, verify=False)
@@ -138,7 +183,13 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str) -> str:
 
         if not isinstance(lista_cursos, list) or not lista_cursos:
             lista_cursos = []
-            for inst in instalaciones[:8]:
+            filtro_inst = normalizar_texto(instalacion)
+            centros_objetivo = (
+                [i for i in instalaciones if filtro_inst in normalizar_texto(i.get("nombre", ""))]
+                if filtro_inst
+                else instalaciones[:8]
+            )
+            for inst in centros_objetivo:
                 cod = inst.get("codigo")
                 nom_centro = inst.get("nombre", "")
                 r_c = requests.get(
@@ -158,39 +209,50 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str) -> str:
             nom_act = normalizar_texto(c.get("descripcion_actividad") or c.get("descripcion_curso") or "")
             if not nom_act:
                 continue
-            if any(p in nom_act for p in palabras) or any(r in nom_act for r in raices):
-                centro = (c.get("descripcion_instalacion") or c.get("instalacion") or "Centro").strip()
-                if conteo_por_centro.get(centro, 0) >= 3:
-                    continue
+            if not (any(p in nom_act for p in palabras) or any(r in nom_act for r in raices)):
+                continue
+            if not _cumple_filtros(c, instalacion=instalacion, dia_semana=dia_semana, franja=franja):
+                continue
 
-                resumen_c = _formatear_cursillo(c, incluir_centro=True)
-                if resumen_c not in vistos:
-                    vistos.add(resumen_c)
-                    conteo_por_centro[centro] = conteo_por_centro.get(centro, 0) + 1
-                    resultados_gateway.append(resumen_c)
-                    if len(resultados_gateway) >= 12:
-                        break
+            centro = (c.get("descripcion_instalacion") or c.get("instalacion") or "Centro").strip()
+            if conteo_por_centro.get(centro, 0) >= limite_por_centro:
+                continue
+
+            resumen_c = _formatear_cursillo(c, incluir_centro=True)
+            if resumen_c not in vistos:
+                vistos.add(resumen_c)
+                conteo_por_centro[centro] = conteo_por_centro.get(centro, 0) + 1
+                resultados_gateway.append(resumen_c)
+                if len(resultados_gateway) >= 12:
+                    break
     except Exception as e:
         logger.debug(f"Aviso buscando actividad '{nombre_actividad}' en Gateway: {e}")
 
-    _, bloques_md = buscar_en_md_locales(palabras, raices)
+    etiquetas_filtro = []
+    if instalacion:
+        etiquetas_filtro.append(f"en {instalacion}")
+    if dia_semana:
+        etiquetas_filtro.append(dia_semana)
+    if franja:
+        etiquetas_filtro.append(f"turno de {franja}")
+    detalle_filtros = f" ({', '.join(etiquetas_filtro)})" if etiquetas_filtro else ""
 
     partes_respuesta: list[str] = []
     if resultados_gateway:
-        partes_respuesta.append(
-            f"Cursos activos de '{nombre_actividad}' encontrados en instalaciones de Logroño Deporte: "
-            + "; ".join(resultados_gateway) + "."
-        )
-    if bloques_md:
-        partes_respuesta.append(f"Información adicional en normativa/web:\n{bloques_md[0][:1500]}")
+        partes_respuesta.append(f"Cursos activos de '{nombre_actividad}'{detalle_filtros} encontrados en instalaciones de Logroño Deporte: " + "; ".join(resultados_gateway) + ".")
+
+    if not hay_filtros:
+        _, bloques_md = buscar_en_md_locales(palabras, raices)
+        if bloques_md:
+            partes_respuesta.append(f"Información adicional en normativa/web:\n{bloques_md[0][:1500]}")
 
     if partes_respuesta:
         return "\n\n".join(partes_respuesta)
 
-    return (
-        f"No se han encontrado cursos activos con el nombre exacto '{nombre_actividad}'. "
-        "Indica al usuario que puede consultar el listado completo en logronodeporte.es o llamando al 941 27 70 55."
-    )
+    if hay_filtros:
+        return (f"No se han encontrado cursos activos de '{nombre_actividad}'{detalle_filtros}. Puedes ofrecer al usuario buscar esa actividad en otro horario, día o instalación.")
+
+    return (f"No se han encontrado cursos activos con el nombre exacto '{nombre_actividad}'. Indica al usuario que puede consultar el listado completo en logronodeporte.es o llamando al 941 27 70 55.")
 
 
 def _obtener_ocupacion_gimnasios_vivo(instalacion: str = "") -> str:
@@ -293,18 +355,33 @@ class ToolInstalaciones:
         description=(
             "Busca en qué instalaciones o polideportivos de Logroño Deporte se imparte un deporte "
             "o actividad concreta (ej: Pilates, Zumba, Natación, Boxeo, Pádel, Ciclo Indoor, Yoga) "
-            "y devuelve sus días, horarios y detalles."
+            "y devuelve sus días y horarios. Permite filtrar opcionalmente por instalación, día de la semana "
+            "y franja horaria (mañana o tarde)."
         )
     )
-    async def buscar_actividad_deportiva(self, nombre_actividad: str) -> str:
+    async def buscar_actividad_deportiva(self, nombre_actividad: str, instalacion: str = "", dia_semana: str = "", franja: str = "",) -> str:
         """
-        Args: nombre_actividad: Nombre del deporte, curso o actividad por la que pregunta el usuario.
+        Args:
+            nombre_actividad: Nombre del deporte, curso o actividad por la que pregunta el usuario.
+            instalacion: Opcional. Nombre del centro deportivo si el usuario pregunta por uno concreto (ej: 'Lobete', 'La Ribera').
+            dia_semana: Opcional. Día o días de la semana si el usuario filtra por día (ej: 'martes', 'lunes y miércoles').
+            franja: Opcional. Franja horaria si el usuario indica 'mañana' (antes de las 14:00) o 'tarde' (desde las 14:00).
         """
-        logger.info(f"[TOOL] buscar_actividad_deportiva -> '{nombre_actividad}'")
+        logger.info(
+            f"[TOOL] buscar_actividad_deportiva -> act='{nombre_actividad}' | "
+            f"inst='{instalacion}' | dia='{dia_semana}' | franja='{franja}'"
+        )
         gateway_url = os.getenv("LDP_GATEWAY_URL", "https://ldp-gateway.jig.es")
 
         try:
-            return await asyncio.to_thread(_buscar_actividad_en_centros, gateway_url, nombre_actividad)
+            return await asyncio.to_thread(
+                _buscar_actividad_en_centros,
+                gateway_url,
+                nombre_actividad,
+                instalacion,
+                dia_semana,
+                franja,
+            )
         except Exception as e:
             logger.error(f"Error en buscar_actividad_deportiva para '{nombre_actividad}': {e}")
             return f"No ha sido posible consultar los centros donde se imparte {nombre_actividad} en este momento."

@@ -10,7 +10,7 @@ from google import genai
 from google.genai import types
 from pydantic import BaseModel, Field
 
-_MODELOS_BATCH = ("gemini-3.8-flash", "gemini-3.8-flash", "gemini-2.5-flash")
+_MODELOS_BATCH = ("gemini-3.8-flash", "gemini-3.8-flash", "gemini-3.5-flash-lite")
 
 
 RUTA_RAIZ = Path(__file__).resolve().parent.parent
