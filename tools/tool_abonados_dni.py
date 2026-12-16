@@ -6,6 +6,7 @@ import requests
 import urllib3
 from livekit.agents import function_tool
 
+from analitica_y_datos.anonimizador_rgpd import generar_hash_abonado
 from tools.utils import es_dni_valido, formatear_dni_voz, limpiar_dni
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
@@ -91,35 +92,37 @@ def _obtener_ficha_dni(gateway_url: str, valoracion_url: str, dni_limpio: str, d
     """Orquesta la validación y búsqueda secuencial en las 3 fuentes. Devuelve (mensaje, cursos_o_None)."""
     if not es_dni_valido(dni_limpio):
         return (
-            f"FORMATO DE DNI INCOMPLETO O INCORRECTO. Has entendido: '{dni_voz}' ({len(dni_limpio)} caracteres). "
+            (f"FORMATO DE DNI INCOMPLETO O INCORRECTO. Has entendido: '{dni_voz}' ({len(dni_limpio)} caracteres). "
             "Un DNI debe tener 8 números y 1 letra (o letra inicial, 7 números y letra final si es NIE). "
             f"Repítele al usuario dígito a dígito exactamente lo que has entendido ({dni_voz}) "
-            "y pídele que te indique dónde está el fallo o que diga una palabra que empiece por la letra de su DNI (como 'Q de queso' o 'B de Burgos').",
+            "y pídele que te indique dónde está el fallo o que diga una palabra que empiece por la letra de su DNI (como 'Q de queso' o 'B de Burgos')."),
             None,
         )
+
+    abo_hash = generar_hash_abonado(dni_limpio)
 
     try:
         cursos_gw = _buscar_cursos_gateway(gateway_url, dni_limpio)
         if cursos_gw:
             return f"DNI verificado ({dni_voz}). El abonado está inscrito en: {cursos_gw}.", cursos_gw
     except Exception as e:
-        logger.debug(f"Gateway sin datos para {dni_limpio}: {e}")
+        logger.debug(f"Gateway sin datos para {abo_hash}: {e}")
 
     try:
         cursos_val = _buscar_cursos_valoracion_api(valoracion_url, dni_limpio)
         if cursos_val:
             return f"DNI verificado ({dni_voz}). Cursos asociados: {cursos_val}.", cursos_val
     except Exception as e:
-        logger.debug(f"Valoración API sin datos para {dni_limpio}: {e}")
+        logger.debug(f"Valoración API sin datos para {abo_hash}: {e}")
 
     if dni_limpio in DNIS_PRUEBA:
         cursos_demo = DNIS_PRUEBA[dni_limpio]
         return f"DNI verificado ({dni_voz}). El usuario está inscrito en: {cursos_demo}.", cursos_demo
 
     return (
-        f"NO SE ENCONTRARON CURSOS para el DNI entendido: '{dni_voz}'. "
+        (f"NO SE ENCONTRARON CURSOS para el DNI entendido: '{dni_voz}'. "
         f"Dile al usuario exactamente: 'He entendido el DNI {dni_voz}, pero no me aparecen cursos asociados. "
-        "¿Me puedes decir en qué número o letra está el fallo? Si es la letra, puedes decirme una palabra de ejemplo, como Q de queso'.",
+        "¿Me puedes decir en qué número o letra está el fallo? Si es la letra, puedes decirme una palabra de ejemplo, como Q de queso'."),
         None,
     )
 
@@ -138,7 +141,11 @@ class ToolAbonadosDNI:
         """
         dni_limpio = limpiar_dni(dni)
         dni_voz = formatear_dni_voz(dni_limpio)
-        logger.info(f"[TOOL] consultar_cursos_abonado -> limpio='{dni_limpio}' (original='{dni}')")
+        abo_hash = generar_hash_abonado(dni_limpio)
+        logger.info(
+            f"[TOOL] consultar_cursos_abonado -> hash={abo_hash} | "
+            f"longitud={len(dni_limpio)} | formato_valido={es_dni_valido(dni_limpio)}"
+        )
 
         gateway_url = os.getenv("LDP_GATEWAY_URL", "https://ldp-gateway.jig.es")
         valoracion_url = os.getenv("VALORACION_API_URL", "https://valoracion-api.logronodeporte.es")
@@ -156,7 +163,7 @@ class ToolAbonadosDNI:
                     "dni_voz": dni_voz,
                     "cursos": cursos,
                 })
-                logger.info(f"[SESION] Abonado {dni_limpio} guardado en memoria de la llamada.")
+                logger.info(f"[SESION] Abonado {abo_hash} guardado en memoria de la llamada.")
             return mensaje
         except Exception as e:
             logger.error(f"Error en consultar_cursos_abonado: {e}")

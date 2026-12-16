@@ -2,6 +2,8 @@ import asyncio
 import json
 import logging
 import os
+import shutil
+import threading
 import uuid
 from datetime import datetime
 from pathlib import Path
@@ -22,6 +24,7 @@ ARCHIVO_VALORACIONES = RUTA_DATOS_LOCALES / "valoraciones.json"
 NOMBRE_BD = "logrono_deporte"
 
 _CLIENTE_MONGO_SYNC = None
+_LOCK_JSON_LOCAL = threading.Lock()
 
 
 def _obtener_uri_mongo() -> str | None:
@@ -31,22 +34,46 @@ def _obtener_uri_mongo() -> str | None:
     return uri
 
 
-def _leer_json_local(ruta: Path) -> list[dict]:
+def _escribir_json_atomico(ruta: Path, registros: list[dict]) -> None:
+    """Escribe el JSON en un archivo temporal del mismo directorio y reemplaza de forma atómica."""
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    temporal = ruta.with_name(f".{ruta.name}.{uuid.uuid4().hex[:8]}.tmp")
+    try:
+        temporal.write_text(json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf-8")
+        os.replace(temporal, ruta)
+    finally:
+        if temporal.exists():
+            try:
+                temporal.unlink()
+            except OSError:
+                pass
+
+
+def _leer_json_local(ruta: Path, respaldar_si_corrupto: bool = False) -> list[dict]:
     if not ruta.exists():
         return []
     try:
-        return json.loads(ruta.read_text(encoding="utf-8"))
+        datos = json.loads(ruta.read_text(encoding="utf-8"))
+        return datos if isinstance(datos, list) else []
     except Exception as e:
         logger.error(f"Error al leer el archivo JSON {ruta}: {e}")
+        if respaldar_si_corrupto:
+            sello = datetime.now().strftime("%Y%m%d_%H%M%S")
+            respaldo = ruta.with_name(f"{ruta.stem}.corrupt.{sello}.bak")
+            try:
+                shutil.copy2(ruta, respaldo)
+                logger.warning(f"Copia de seguridad del archivo corrupto guardada en {respaldo}.")
+            except OSError as copy_err:
+                logger.error(f"No se pudo respaldar {ruta}: {copy_err}")
         return []
 
 
 def _guardar_en_json_local(ruta: Path, documento: dict) -> None:
-    RUTA_DATOS_LOCALES.mkdir(parents=True, exist_ok=True)
-    registros = _leer_json_local(ruta)
-    doc_copia = {k: v for k, v in documento.items() if k != "_id"}
-    registros.append(doc_copia)
-    ruta.write_text(json.dumps(registros, ensure_ascii=False, indent=2), encoding="utf-8")
+    with _LOCK_JSON_LOCAL:
+        registros = _leer_json_local(ruta, respaldar_si_corrupto=True)
+        doc_copia = {k: v for k, v in documento.items() if k != "_id"}
+        registros.append(doc_copia)
+        _escribir_json_atomico(ruta, registros)
 
 
 def _obtener_coleccion_mongo_sync(nombre_coleccion: str):
@@ -185,18 +212,16 @@ def actualizar_analitica_sesion_db(session_id: str, analitica_ia: dict) -> None:
         except Exception as e:
             logger.warning(f"Error actualizando analítica en MongoDB para {session_id}: {e}")
 
-    sesiones_locales = _leer_json_local(ARCHIVO_SESIONES)
-    modificado = False
-    for s in sesiones_locales:
-        if s.get("session_id") == session_id:
-            s["analitica_ia"] = analitica_ia
-            modificado = True
-            break
-    if modificado:
-        ARCHIVO_SESIONES.write_text(
-            json.dumps(sesiones_locales, ensure_ascii=False, indent=2),
-            encoding="utf-8",
-        )
+    with _LOCK_JSON_LOCAL:
+        sesiones_locales = _leer_json_local(ARCHIVO_SESIONES, respaldar_si_corrupto=True)
+        modificado = False
+        for s in sesiones_locales:
+            if s.get("session_id") == session_id:
+                s["analitica_ia"] = analitica_ia
+                modificado = True
+                break
+        if modificado:
+            _escribir_json_atomico(ARCHIVO_SESIONES, sesiones_locales)
 
 
 def migrar_json_local_a_mongo() -> dict:

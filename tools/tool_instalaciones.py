@@ -20,7 +20,7 @@ URL_OCUPACION_GIMNASIOS = "https://www.logronodeporte.es/instalaciones/salas-de-
 
 _DIAS_SEMANA = [
     ("lunes", "Lunes"), ("martes", "Martes"), ("miercoles", "Miércoles"),
-    ("jueves", "Jueves"), ("viernes", "Viernes"), ("sabado", "Sábado"), ("domingo", "Domingo")
+    ("jueves", "Jueves"), ("viernes", "Viernes"), ("sabado", "Sábado"), ("domingo", "Domingo"),
 ]
 
 _MAPA_DIAS = {
@@ -43,6 +43,25 @@ _REGEX_AFORO_SALA = re.compile(
 _CACHE_AFORO_TTL_SEG = 60.0
 _CACHE_AFORO: dict[str, object] = {"ts": 0.0, "fn": None, "coincidencias": []}
 
+_CACHE_GATEWAY_TTL_SEG = 300.0
+_CACHE_GATEWAY: dict[tuple, tuple[float, object, object]] = {}
+
+
+def _get_gateway_json(url: str, params: dict | None = None, timeout: float = 4.0):
+    """Consulta JSON al Gateway corporativo con caché TTL de 5 minutos."""
+    clave = (url, tuple(sorted((params or {}).items())))
+    ahora = time.monotonic()
+    entrada = _CACHE_GATEWAY.get(clave)
+    if entrada and entrada[1] is requests.get and (ahora - entrada[0]) < _CACHE_GATEWAY_TTL_SEG:
+        return entrada[2]
+
+    resp = requests.get(url, params=params, timeout=timeout, verify=False)
+    if resp.status_code != 200 or not resp.text.strip():
+        return None
+    datos = resp.json()
+    _CACHE_GATEWAY[clave] = (ahora, requests.get, datos)
+    return datos
+
 
 def _formatear_cursillo(curso: dict, incluir_centro: bool = False) -> str:
     """Convierte un JSON de cursillo del Gateway en un texto legible con centro, días y horas."""
@@ -64,12 +83,14 @@ def _formatear_cursillo(curso: dict, incluir_centro: bool = False) -> str:
 def _consultar_instalacion_gateway(base_url: str, nombre_buscado: str) -> str | None:
     """Busca la instalación en el Gateway y devuelve sus actividades activas y dirección oficial."""
     url_base = base_url.rstrip("/")
-    r_inst = requests.get(f"{url_base}/instalacion/search", timeout=4, verify=False)
-    if r_inst.status_code != 200:
+    instalaciones = _get_gateway_json(f"{url_base}/instalacion/search", timeout=4)
+    if not isinstance(instalaciones, list):
         return None
 
-    instalaciones = r_inst.json()
     busqueda = normalizar_texto(nombre_buscado)
+    if not busqueda:
+        return None
+
     coincidencias = [i for i in instalaciones if busqueda in normalizar_texto(i.get("nombre", ""))]
 
     if not coincidencias:
@@ -86,34 +107,42 @@ def _consultar_instalacion_gateway(base_url: str, nombre_buscado: str) -> str | 
             f"Algunas instalaciones disponibles son: {disponibles}."
         )
 
-    instalacion = coincidencias[0]
+    exactas = [i for i in coincidencias if normalizar_texto(i.get("nombre", "")) == busqueda]
+    if len(exactas) == 1:
+        instalacion = exactas[0]
+    elif len(coincidencias) > 1:
+        opciones = ", ".join(i.get("nombre", "") for i in coincidencias[:5] if i.get("nombre"))
+        return (
+            f"Hay varias instalaciones que coinciden con '{nombre_buscado}': {opciones}. "
+            "Pregunta brevemente al usuario a cuál de ellas se refiere antes de detallar sus actividades."
+        )
+    else:
+        instalacion = coincidencias[0]
+
     cod_inst = instalacion.get("codigo")
     nom_inst = instalacion.get("nombre")
 
     ubi = buscar_ubicacion(nom_inst, codigo_gateway=cod_inst)
     texto_ubi = f" Dirección oficial: {ubi['direccion']}." if ubi and ubi.get("direccion") else ""
 
-    r_cur = requests.get(
+    cursillos = _get_gateway_json(
         f"{url_base}/cursillo/search",
         params={"codigo_instalacion": cod_inst},
         timeout=4,
-        verify=False,
     )
 
     actividades_unicas: list[str] = []
     vistas: set[str] = set()
 
-    if r_cur.status_code == 200 and r_cur.text.strip():
-        cursillos = r_cur.json()
-        if isinstance(cursillos, list):
-            for c in cursillos:
-                nombre_act = (c.get("descripcion_actividad") or c.get("descripcion_curso") or "").strip()
-                if not nombre_act or nombre_act in vistas:
-                    continue
-                vistas.add(nombre_act)
-                actividades_unicas.append(_formatear_cursillo(c))
-                if len(actividades_unicas) >= 12:
-                    break
+    if isinstance(cursillos, list):
+        for c in cursillos:
+            nombre_act = (c.get("descripcion_actividad") or c.get("descripcion_curso") or "").strip()
+            if not nombre_act or nombre_act in vistas:
+                continue
+            vistas.add(nombre_act)
+            actividades_unicas.append(_formatear_cursillo(c))
+            if len(actividades_unicas) >= 12:
+                break
 
     if actividades_unicas:
         return (
@@ -147,7 +176,7 @@ def _cumple_filtros(
             return False
 
     if franja:
-        franja_norm = normalizar_texto(franja)
+        franja_norm = normalizar_texto(franja).replace("Ñ", "N")
         hora_ini = str(curso.get("hora_inicio") or curso.get("hora_ini") or "").strip()
         parte_hora = hora_ini.split(":")[0] if ":" in hora_ini else ""
         if not parte_hora.isdigit():
@@ -161,7 +190,13 @@ def _cumple_filtros(
     return True
 
 
-def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalacion: str = "", dia_semana: str = "", franja: str = "",) -> str:
+def _buscar_actividad_en_centros(
+    base_url: str,
+    nombre_actividad: str,
+    instalacion: str = "",
+    dia_semana: str = "",
+    franja: str = "",
+) -> str:
     """Busca en qué instalaciones se imparte un deporte concreto aplicando filtros opcionales."""
     url_base = base_url.rstrip("/")
     busqueda = normalizar_texto(nombre_actividad)
@@ -175,11 +210,8 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalaci
     limite_por_centro = 6 if instalacion else 3
 
     try:
-        r_inst = requests.get(f"{url_base}/instalacion/search", timeout=3.5, verify=False)
-        instalaciones = r_inst.json() if r_inst.status_code == 200 else []
-
-        r_cur = requests.get(f"{url_base}/cursillo/search", timeout=4, verify=False)
-        lista_cursos = r_cur.json() if (r_cur.status_code == 200 and r_cur.text.strip()) else []
+        instalaciones = _get_gateway_json(f"{url_base}/instalacion/search", timeout=3.5) or []
+        lista_cursos = _get_gateway_json(f"{url_base}/cursillo/search", timeout=4) or []
 
         if not isinstance(lista_cursos, list) or not lista_cursos:
             lista_cursos = []
@@ -192,18 +224,16 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalaci
             for inst in centros_objetivo:
                 cod = inst.get("codigo")
                 nom_centro = inst.get("nombre", "")
-                r_c = requests.get(
+                datos_c = _get_gateway_json(
                     f"{url_base}/cursillo/search",
                     params={"codigo_instalacion": cod},
                     timeout=2.0,
-                    verify=False,
                 )
-                if r_c.status_code == 200 and r_c.text.strip():
-                    datos_c = r_c.json()
-                    if isinstance(datos_c, list):
-                        for item in datos_c:
-                            item.setdefault("descripcion_instalacion", nom_centro)
-                            lista_cursos.append(item)
+                if isinstance(datos_c, list):
+                    for item in datos_c:
+                        copia = dict(item)
+                        copia.setdefault("descripcion_instalacion", nom_centro)
+                        lista_cursos.append(copia)
 
         for c in lista_cursos:
             nom_act = normalizar_texto(c.get("descripcion_actividad") or c.get("descripcion_curso") or "")
@@ -239,7 +269,11 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalaci
 
     partes_respuesta: list[str] = []
     if resultados_gateway:
-        partes_respuesta.append(f"Cursos activos de '{nombre_actividad}'{detalle_filtros} encontrados en instalaciones de Logroño Deporte: " + "; ".join(resultados_gateway) + ".")
+        partes_respuesta.append(
+            f"Cursos activos de '{nombre_actividad}'{detalle_filtros} encontrados en instalaciones de Logroño Deporte: "
+            + "; ".join(resultados_gateway)
+            + "."
+        )
 
     if not hay_filtros:
         _, bloques_md = buscar_en_md_locales(palabras, raices)
@@ -250,9 +284,15 @@ def _buscar_actividad_en_centros(base_url: str, nombre_actividad: str, instalaci
         return "\n\n".join(partes_respuesta)
 
     if hay_filtros:
-        return (f"No se han encontrado cursos activos de '{nombre_actividad}'{detalle_filtros}. Puedes ofrecer al usuario buscar esa actividad en otro horario, día o instalación.")
+        return (
+            f"No se han encontrado cursos activos de '{nombre_actividad}'{detalle_filtros}. "
+            "Puedes ofrecer al usuario buscar esa actividad en otro horario, día o instalación."
+        )
 
-    return (f"No se han encontrado cursos activos con el nombre exacto '{nombre_actividad}'. Indica al usuario que puede consultar el listado completo en logronodeporte.es o llamando al 941 27 70 55.")
+    return (
+        f"No se han encontrado cursos activos con el nombre exacto '{nombre_actividad}'. "
+        "Indica al usuario que puede consultar el listado completo en logronodeporte.es o llamando al 941 27 70 55."
+    )
 
 
 def _obtener_ocupacion_gimnasios_vivo(instalacion: str = "") -> str:
@@ -273,26 +313,28 @@ def _obtener_ocupacion_gimnasios_vivo(instalacion: str = "") -> str:
             coincidencias = _REGEX_AFORO_SALA.findall(md)
             if coincidencias:
                 _CACHE_AFORO.update({"ts": ahora, "fn": requests.get, "coincidencias": coincidencias})
-                filtro = normalizar_texto(instalacion)
-                salas_info: list[str] = []
 
-                for nombre_sala, dia_texto, hora, ocupadas_str, totales_str in coincidencias:
-                    if filtro and filtro not in normalizar_texto(nombre_sala):
-                        continue
-                    ocupadas = int(ocupadas_str)
-                    totales = int(totales_str)
-                    libres = max(0, totales - ocupadas)
-                    salas_info.append(
-                        f"C.D.M. {nombre_sala.strip()}: {ocupadas} plazas ocupadas de {totales} "
-                        f"({libres} plazas libres a las {hora})"
-                    )
+        if coincidencias:
+            filtro = normalizar_texto(instalacion)
+            salas_info: list[str] = []
 
-                if salas_info:
-                    return (
-                        "Ocupación en tiempo real de las salas de musculación: "
-                        + "; ".join(salas_info)
-                        + ". El acceso es directo con carnet de abonado o código QR sin reserva previa mientras haya plazas libres."
-                    )
+            for nombre_sala, _dia_texto, hora, ocupadas_str, totales_str in coincidencias:
+                if filtro and filtro not in normalizar_texto(nombre_sala):
+                    continue
+                ocupadas = int(ocupadas_str)
+                totales = int(totales_str)
+                libres = max(0, totales - ocupadas)
+                salas_info.append(
+                    f"C.D.M. {nombre_sala.strip()}: {ocupadas} plazas ocupadas de {totales} "
+                    f"({libres} plazas libres a las {hora})"
+                )
+
+            if salas_info:
+                return (
+                    "Ocupación en tiempo real de las salas de musculación: "
+                    + "; ".join(salas_info)
+                    + ". El acceso es directo con carnet de abonado o código QR sin reserva previa mientras haya plazas libres."
+                )
     except Exception as e:
         logger.warning(f"No se pudo obtener ocupación en vivo ({e}). Mostrando aforos oficiales.")
 
@@ -359,7 +401,13 @@ class ToolInstalaciones:
             "y franja horaria (mañana o tarde)."
         )
     )
-    async def buscar_actividad_deportiva(self, nombre_actividad: str, instalacion: str = "", dia_semana: str = "", franja: str = "",) -> str:
+    async def buscar_actividad_deportiva(
+        self,
+        nombre_actividad: str,
+        instalacion: str = "",
+        dia_semana: str = "",
+        franja: str = "",
+    ) -> str:
         """
         Args:
             nombre_actividad: Nombre del deporte, curso o actividad por la que pregunta el usuario.

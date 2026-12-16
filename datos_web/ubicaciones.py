@@ -10,13 +10,16 @@ _PALABRAS_RUIDO = {
     "CDM", "PM", "PMD", "POLIDEPORTIVO", "MUNICIPAL", "MUNICIPALES",
     "CENTRO", "DEPORTIVO", "COMPLEJO", "INSTALACION", "INSTALACIONES",
     "PISCINA", "PISCINAS", "ESTADIO", "CAMPO", "CAMPOS", "FUTBOL",
-    "FRONTON", "CIUDAD", "LOGRONO", "DE", "DEL", "LA", "LAS", "EL", "LOS", "EN",
+    "FRONTON", "CIUDAD", "LOGRONO", "PISTA", "PISTAS", "GIMNASIO",
+    "GIMNASIOS", "SALA", "SALAS", "CALLE", "AVENIDA", "PASEO", "PLAZA",
+    "DE", "DEL", "LA", "LAS", "EL", "LOS", "EN",
 }
 
 _TOKENS_TIPO = {
     "ESTADIO", "PISCINA", "PISCINAS", "FRONTON",
     "CAMPO", "CAMPOS", "POLIDEPORTIVO", "CDM", "PM", "PMD",
 }
+
 
 def _normalizar(texto: str) -> str:
     return "".join(
@@ -66,8 +69,9 @@ def buscar_ubicacion(consulta: str = "", codigo_gateway: int | None = None) -> d
     for item in catalogo:
         candidatos = [_normalizar(item.get("nombre", ""))] + [_normalizar(a) for a in item.get("alias", [])]
         texto_item = " ".join(candidatos)
+        palabras_item = set(re.findall(r"[A-Z0-9]+", texto_item))
 
-        coincidencias = sum(1 for t in tokens if t in texto_item)
+        coincidencias = sum(1 for t in tokens if t in palabras_item)
         if coincidencias == 0:
             continue
 
@@ -75,7 +79,7 @@ def buscar_ubicacion(consulta: str = "", codigo_gateway: int | None = None) -> d
         if coincidencias == len(tokens):
             pts += 15
 
-        pts += sum(5 for t in tokens_tipo if t in texto_item)
+        pts += sum(5 for t in tokens_tipo if t in palabras_item)
 
         for c in candidatos:
             if c and (busqueda in c or c in busqueda):
@@ -101,7 +105,7 @@ def formatear_ubicacion_voz(item: dict) -> str:
         descripciones = []
         for p in paradas:
             nombre_parada = (p.get("parada") or "").strip()
-            lineas = [str(l).strip() for l in p.get("lineas", []) if str(l).strip()]
+            lineas = [str(linea).strip() for linea in p.get("lineas", []) if str(linea).strip()]
             minutos = p.get("minutos_pie")
             indicacion = (p.get("indicacion_pie") or "").strip()
 

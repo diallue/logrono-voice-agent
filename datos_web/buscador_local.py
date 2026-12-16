@@ -56,7 +56,7 @@ def buscar_en_md_locales(palabras: list[str], raices: list[str]) -> tuple[int, l
             enc_seccion = _normalizar_texto(" ".join(lineas[1:4])) if len(lineas) > 1 else ""
             cuerpo_norm = _normalizar_texto(frag)
 
-            puntos = 14 if "RESUMEN OFICIAL VERIFICADO" in enc_seccion else 0
+            puntos = 0
 
             for p in palabras:
                 if p in enc_seccion:
@@ -72,13 +72,16 @@ def buscar_en_md_locales(palabras: list[str], raices: list[str]) -> tuple[int, l
                 elif r in cuerpo_norm:
                     puntos += 2
 
+            if puntos > 0 and "RESUMEN OFICIAL VERIFICADO" in enc_seccion:
+                puntos += 14
+
             if puntos >= 6:
-                bloques_puntuados.append((puntos, frag[:3500]))
+                bloques_puntuados.append((puntos, frag[:2000]))
 
     bloques_puntuados.sort(key=lambda x: x[0], reverse=True)
     if not bloques_puntuados:
         return 0, []
 
     max_pts = bloques_puntuados[0][0]
-    mejores = [texto for _, texto in bloques_puntuados[:3]]
+    mejores = [texto for _, texto in bloques_puntuados[:2]]
     return max_pts, mejores

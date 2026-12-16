@@ -26,7 +26,7 @@ USAR_OCR_GEMINI = False
 _PALABRAS_ARCHIVO_DESCARTABLE = (
     "logo", "icon", "banner", "boton", "button", "flecha", "arrow",
     "cabecera", "header", "footer", "fondo", "background", "avatar",
-    "redes", "plano_logrono", "mapa_instalaciones"
+    "redes", "plano_logrono", "mapa_instalaciones",
 )
 
 
@@ -140,10 +140,20 @@ def extraer_markdown_de_excel(contenido_bytes: bytes, url: str) -> str:
 
 
 def extraer_markdown_de_csv(contenido_bytes: bytes, url: str) -> str:
-    """Convierte un archivo CSV en una tabla Markdown."""
+    """Convierte un archivo CSV (separado por ',' o ';') en una tabla Markdown."""
     try:
         texto = contenido_bytes.decode("utf-8", errors="replace")
-        lector = csv.reader(io.StringIO(texto))
+        muestra = texto[:2048]
+        primera_linea = muestra.splitlines()[0] if muestra.splitlines() else ""
+        if ";" in primera_linea and primera_linea.count(";") >= primera_linea.count(","):
+            delimitador = ";"
+        else:
+            try:
+                delimitador = csv.Sniffer().sniff(muestra, delimiters=",;\t").delimiter
+            except csv.Error:
+                delimitador = ","
+
+        lector = csv.reader(io.StringIO(texto), delimiter=delimitador)
         filas = [
             "| " + " | ".join(celda.strip() or "-" for celda in fila) + " |"
             for fila in lector

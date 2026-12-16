@@ -9,3 +9,4 @@ htmlcov/
 .pytest_cache/
 analitica_y_datos/data/
 revision_codigo.txt
+google-tts-key.json

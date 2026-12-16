@@ -37,6 +37,7 @@ services:
     volumes:
       - ./datos_web/conocimiento:/app/datos_web/conocimiento:ro
       - ./analitica_y_datos/data:/app/analitica_y_datos/data
+      - ./google-tts-key.json:/app/google-tts-key.json:ro
     restart: unless-stopped
 
   batch-analytics:

@@ -12,8 +12,8 @@ logger = logging.getLogger("tools.sesion")
 
 
 async def _cerrar_tras_despedida(agente: object) -> None:
-    """Espera a que el asistente termine de pronunciar la despedida y cierra la sesión."""
-    await asyncio.sleep(4.5)
+    """Espera brevemente a que el asistente pronuncie la despedida y cierra la sesión."""
+    await asyncio.sleep(3.5)
     sesion = getattr(agente, "session", None)
     if sesion is not None:
         logger.info("[SESION] Cerrando sesión de voz tras la despedida del usuario.")
@@ -35,6 +35,7 @@ class LogronoDeporteTools(
             "dni_voz": "",
             "cursos": "",
         }
+        self._cierre_programado = False
 
     @function_tool(
         description=(
@@ -46,11 +47,12 @@ class LogronoDeporteTools(
     async def finalizar_llamada(self) -> str:
         """Cierra la sesión de voz tras permitir que el agente pronuncie la despedida final."""
         logger.info("[TOOL] finalizar_llamada -> Solicitud de fin de llamada recibida.")
-        if getattr(self, "session", None) is not None:
+        if getattr(self, "session", None) is not None and not self._cierre_programado:
+            self._cierre_programado = True
             asyncio.create_task(_cerrar_tras_despedida(self))
         return (
             "Llamada programada para finalizar. "
-            "Despídete ahora del usuario con una sola frase breve, amable y enérgica en nombre de Logroño Deporte."
+            "Despídete ahora del usuario con una sola frase breve y amable en nombre de Logroño Deporte."
         )
 
 

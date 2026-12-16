@@ -25,7 +25,7 @@
       --border-hairline: #DDD9CE;
 
       --status-ok: #22C55E;
-      --status-err: #DC2626;
+      --status-warn: #F59E0B;
 
       --font-ui: "Bricolage Grotesque", system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -90,17 +90,40 @@
       color: var(--ink-muted);
     }
 
-    /* --- SIGNATURE ELEMENT: ACOUSTIC CHRONOGRAPH CHAMBER --- */
     .acoustic-chamber {
       background: var(--bg-scoreboard);
       color: var(--ink-on-dark);
-      padding: 36px var(--sp-6) 28px;
+      padding: 32px var(--sp-6) 26px;
       text-align: center;
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: var(--sp-4);
+      gap: var(--sp-3);
     }
+
+    .agent-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1B2126;
+      border: 1px solid #2D363E;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--ink-on-dark-muted);
+    }
+
+    .agent-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #6B7280;
+    }
+
+    .acoustic-chamber.state-listening .agent-dot { background: var(--status-ok); }
+    .acoustic-chamber.state-thinking .agent-dot { background: var(--status-warn); }
+    .acoustic-chamber.state-speaking .agent-dot { background: var(--accent-rioja); }
 
     .dial {
       position: relative;
@@ -108,6 +131,7 @@
       height: 132px;
       display: grid;
       place-items: center;
+      margin: 4px 0;
     }
 
     .dial-ring {
@@ -135,52 +159,28 @@
       font-size: 1.125rem;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
-      letter-spacing: 0.02em;
       z-index: 2;
       transition: border-color var(--transition);
     }
 
-    .acoustic-chamber.live .dial-core {
-      border-color: var(--accent-rioja);
+    .acoustic-chamber.live .dial-core { border-color: var(--status-ok); }
+    .acoustic-chamber.live.state-thinking .dial-core { border-color: var(--status-warn); }
+    .acoustic-chamber.live.state-speaking .dial-core { border-color: var(--accent-rioja); }
+    .acoustic-chamber.live.state-speaking .dial-ring-outer {
+      border-color: rgba(166, 28, 40, 0.6);
+      animation: pulse-ring 1.9s ease-out infinite;
     }
-
-    .acoustic-chamber.live .dial-ring-outer {
-      border-color: rgba(166, 28, 40, 0.55);
-      animation: pulse-ring 2.2s ease-out infinite;
-    }
-
-    .acoustic-chamber.live .dial-ring-inner {
-      border-color: rgba(166, 28, 40, 0.85);
-    }
-
-    .acoustic-chamber.muted .dial-core {
-      border-color: #6B7280;
-    }
-
-    .acoustic-chamber.muted .dial-ring-outer {
-      animation: none;
-      border-color: var(--bg-scoreboard-ring);
-    }
+    .acoustic-chamber.muted .dial-core { border-color: #6B7280; }
+    .acoustic-chamber.muted .dial-ring-outer { animation: none; border-color: var(--bg-scoreboard-ring); }
 
     @keyframes pulse-ring {
       0% { transform: scale(0.94); opacity: 0.9; }
       100% { transform: scale(1.16); opacity: 0; }
     }
 
-    .call-status {
-      margin: 0;
-      font-size: 1rem;
-      font-weight: 600;
-    }
+    .call-status { margin: 0; font-size: 1rem; font-weight: 600; }
+    .call-hint { margin: -4px 0 0; font-size: 0.85rem; color: var(--ink-on-dark-muted); max-width: 34ch; }
 
-    .call-hint {
-      margin: -8px 0 0;
-      font-size: 0.85rem;
-      color: var(--ink-on-dark-muted);
-      max-width: 34ch;
-    }
-
-    /* --- CONTROLS --- */
     .controls {
       padding: var(--sp-5) var(--sp-6);
       display: flex;
@@ -203,25 +203,10 @@
       transition: background var(--transition), border-color var(--transition);
     }
 
-    .btn-call:hover:not(:disabled) {
-      background: var(--accent-rioja-hover);
-      border-color: var(--accent-rioja-hover);
-    }
-
-    .btn-call.colgar {
-      background: var(--bg-scoreboard);
-      border-color: var(--bg-scoreboard);
-    }
-
-    .btn-call.colgar:hover:not(:disabled) {
-      background: #272F36;
-      border-color: #272F36;
-    }
-
-    .btn-call:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
+    .btn-call:hover:not(:disabled) { background: var(--accent-rioja-hover); border-color: var(--accent-rioja-hover); }
+    .btn-call.colgar { background: var(--bg-scoreboard); border-color: var(--bg-scoreboard); }
+    .btn-call.colgar:hover:not(:disabled) { background: #272F36; border-color: #272F36; }
+    .btn-call:disabled { opacity: 0.55; cursor: not-allowed; }
 
     .btn-secondary {
       width: 100%;
@@ -234,27 +219,13 @@
       font-size: 0.9rem;
       font-weight: 600;
       cursor: pointer;
-      transition: background var(--transition), border-color var(--transition);
     }
 
     .btn-secondary:hover { background: var(--bg-canvas); }
-    .btn-secondary.active-mute {
-      background: #FDECEC;
-      border-color: var(--accent-rioja);
-      color: var(--accent-rioja);
-    }
+    .btn-secondary.active-mute { background: #FDECEC; border-color: var(--accent-rioja); color: var(--accent-rioja); }
 
-    /* --- VOICE TOPICS GUIDE --- */
-    .topics {
-      padding: var(--sp-5) var(--sp-6);
-    }
-
-    .topics-title {
-      margin: 0 0 var(--sp-3);
-      font-size: 0.875rem;
-      font-weight: 700;
-      color: var(--ink-primary);
-    }
+    .topics { padding: var(--sp-5) var(--sp-6); }
+    .topics-title { margin: 0 0 var(--sp-3); font-size: 0.875rem; font-weight: 700; }
 
     .topic-grid {
       display: grid;
@@ -302,6 +273,10 @@
     </header>
 
     <section class="acoustic-chamber" id="chamber" aria-live="polite">
+      <div class="agent-pill">
+        <span class="agent-dot" aria-hidden="true"></span>
+        <span id="agentBadge">En espera</span>
+      </div>
       <div class="dial" aria-hidden="true">
         <div class="dial-ring dial-ring-outer"></div>
         <div class="dial-ring dial-ring-inner"></div>
@@ -317,7 +292,7 @@
     </section>
 
     <section class="topics" aria-label="Consultas disponibles">
-      <p class="topics-title">Puedes preguntar directamente o elegir opción:</p>
+      <p class="topics-title">Puedes preguntar directamente o decir una opción:</p>
       <ol class="topic-grid">
         <li><span class="topic-num">1</span>Tarifas y abonos 2026</li>
         <li><span class="topic-num">2</span>Reservas y localizador</li>
@@ -338,12 +313,41 @@
     let timerInterval = null;
     let elapsedSec = 0;
 
+    // Sin noiseSuppression en el navegador para no duplicar filtro con LiveKit BVC()
+    const MIC_OPTIONS = {
+      echoCancellation: true,
+      noiseSuppression: false,
+      autoGainControl: true
+    };
+
     const chamber = document.getElementById("chamber");
+    const agentBadge = document.getElementById("agentBadge");
     const timerDisplay = document.getElementById("timerDisplay");
     const estado = document.getElementById("estado");
     const subEstado = document.getElementById("subEstado");
     const btnLlamar = document.getElementById("btnLlamar");
     const btnMute = document.getElementById("btnMute");
+
+    function setAgentState(rawState) {
+      if (!room || isMuted) return;
+      chamber.classList.remove("state-listening", "state-thinking", "state-speaking");
+      if (rawState === "speaking") {
+        chamber.classList.add("state-speaking");
+        agentBadge.textContent = "Asistente hablando";
+        estado.textContent = "Asistente hablando";
+        subEstado.textContent = "Puedes interrumpir hablando en cualquier momento.";
+      } else if (rawState === "thinking") {
+        chamber.classList.add("state-thinking");
+        agentBadge.textContent = "Consultando datos…";
+        estado.textContent = "Consultando datos…";
+        subEstado.textContent = "Buscando información oficial de Logroño Deporte.";
+      } else {
+        chamber.classList.add("state-listening");
+        agentBadge.textContent = "Escuchando";
+        estado.textContent = "Escuchando";
+        subEstado.textContent = "Habla con normalidad.";
+      }
+    }
 
     function fmtTimer(sec) {
       const m = String(Math.floor(sec / 60)).padStart(2, "0");
@@ -381,7 +385,8 @@
       }
       limpiarAudios();
       isMuted = false;
-      chamber.classList.remove("live", "muted");
+      chamber.classList.remove("live", "muted", "state-listening", "state-thinking", "state-speaking");
+      agentBadge.textContent = "En espera";
       estado.textContent = motivo;
       subEstado.textContent = detalle;
       btnLlamar.textContent = "Iniciar llamada";
@@ -396,18 +401,17 @@
       if (!room) return;
       isMuted = !isMuted;
       try {
-        await room.localParticipant.setMicrophoneEnabled(!isMuted, {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        });
+        await room.localParticipant.setMicrophoneEnabled(!isMuted, MIC_OPTIONS);
         chamber.classList.toggle("muted", isMuted);
         btnMute.classList.toggle("active-mute", isMuted);
         btnMute.textContent = isMuted ? "Reactivar micrófono" : "Silenciar micrófono";
-        estado.textContent = isMuted ? "Micrófono en silencio" : "En llamada";
-        subEstado.textContent = isMuted
-          ? "El asistente no te escucha hasta que reactives el micrófono."
-          : "Habla con normalidad; puedes interrumpir en cualquier momento.";
+        if (isMuted) {
+          agentBadge.textContent = "Micrófono en silencio";
+          estado.textContent = "Micrófono en silencio";
+          subEstado.textContent = "El asistente no te escucha hasta que reactives el micrófono.";
+        } else {
+          setAgentState("listening");
+        }
       } catch (err) {
         console.error(err);
       }
@@ -421,6 +425,7 @@
       }
 
       btnLlamar.disabled = true;
+      agentBadge.textContent = "Conectando…";
       estado.textContent = "Conectando…";
       subEstado.textContent = "Solicitando acceso seguro a la sala de voz.";
 
@@ -437,22 +442,20 @@
             document.body.appendChild(el);
           }
         });
+        room.on(LivekitClient.RoomEvent.ParticipantAttributesChanged, (attrs) => {
+          if (attrs && attrs["lk.agent.state"]) setAgentState(attrs["lk.agent.state"]);
+        });
         room.on(LivekitClient.RoomEvent.Disconnected, () => {
           if (room) colgar("Llamada finalizada", "La sesión de voz se ha cerrado correctamente.");
         });
 
         await room.connect(url, token);
         await room.startAudio();
-        await room.localParticipant.setMicrophoneEnabled(true, {
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        });
+        await room.localParticipant.setMicrophoneEnabled(true, MIC_OPTIONS);
 
         chamber.classList.add("live");
         startTimer();
-        estado.textContent = "En llamada";
-        subEstado.textContent = "Habla con normalidad; puedes interrumpir en cualquier momento.";
+        setAgentState("listening");
         btnLlamar.textContent = "Colgar llamada";
         btnLlamar.classList.add("colgar");
         btnLlamar.disabled = false;

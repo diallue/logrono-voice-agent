@@ -6,15 +6,22 @@ import requests
 import urllib3
 from livekit.agents import function_tool
 
+from analitica_y_datos.anonimizador_rgpd import anonimizar_texto
 from analitica_y_datos.database import guardar_valoracion_db
 
 urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
 logger = logging.getLogger("tools.valoraciones")
 
 
-def _post_valoracion(base_url: str, puntuacion: int, comentario: str, instalacion: str = "", actividad: str = "", dni: str = "") -> bool:
+def _post_valoracion(
+    base_url: str,
+    puntuacion: int,
+    comentario: str,
+    instalacion: str = "",
+    actividad: str = "",
+    dni: str = "",
+) -> bool:
     """Envía la petición POST al servidor de valoraciones con el contexto disponible."""
-
     url = f"{base_url.rstrip('/')}/api/valoraciones"
     payload: dict[str, str | int] = {
         "puntuacion": puntuacion,
@@ -38,7 +45,13 @@ class ToolValoraciones:
             "sobre las instalaciones, monitores, cursos o servicios de Logroño Deporte."
         )
     )
-    async def registrar_valoracion(self, puntuacion: int, comentario: str, instalacion: str = "", actividad: str = "") -> str:
+    async def registrar_valoracion(
+        self,
+        puntuacion: int,
+        comentario: str,
+        instalacion: str = "",
+        actividad: str = "",
+    ) -> str:
         """
         Args:
             puntuacion: Nota numérica del 1 al 5 otorgada por el usuario.
@@ -46,6 +59,24 @@ class ToolValoraciones:
             instalacion: Instalación deportiva valorada si la menciona (ej: C.D.M. Lobete, La Ribera).
             actividad: Curso o actividad valorada si la menciona (ej: Pilates, Ciclo Indoor).
         """
+        try:
+            nota = int(puntuacion)
+        except (TypeError, ValueError):
+            nota = 0
+
+        if not (1 <= nota <= 5):
+            return (
+                "PUNTUACIÓN FUERA DE RANGO: la valoración debe ser un número entero del 1 al 5. "
+                "No se ha guardado nada; pregunta al usuario qué nota del 1 al 5 desea dar."
+            )
+
+        comentario_limpio = (comentario or "").strip()
+        if not comentario_limpio:
+            return (
+                "FALTA EL MOTIVO DE LA VALORACIÓN: no se ha guardado nada todavía. "
+                "Pregunta brevemente al usuario qué comentario o motivo quiere añadir a su puntuación."
+            )
+
         sesion = getattr(self, "sesion_abonado", {})
         dni_sesion = str(sesion.get("dni", "")) if sesion.get("verificado") else ""
 
@@ -58,10 +89,13 @@ class ToolValoraciones:
             etiquetas.append(f"DNI: {dni_sesion}")
 
         comentario_enriquecido = (
-            f"{comentario} [{' | '.join(etiquetas)}]" if etiquetas else comentario
+            f"{comentario_limpio} [{' | '.join(etiquetas)}]" if etiquetas else comentario_limpio
         )
 
-        logger.info(f"[TOOL] registrar_valoracion -> nota={puntuacion}/5 | inst='{instalacion}' | act='{actividad}' | dni_verificado={bool(dni_sesion)} | comentario='{comentario}'")
+        logger.info(
+            f"[TOOL] registrar_valoracion -> nota={nota}/5 | inst='{instalacion}' | act='{actividad}' | "
+            f"dni_verificado={bool(dni_sesion)} | comentario='{anonimizar_texto(comentario_limpio)}'"
+        )
         valoracion_url = os.getenv("VALORACION_API_URL", "https://valoracion-api.logronodeporte.es")
 
         exito = False
@@ -69,36 +103,33 @@ class ToolValoraciones:
             exito = await asyncio.to_thread(
                 _post_valoracion,
                 valoracion_url,
-                puntuacion,
+                nota,
                 comentario_enriquecido,
                 instalacion,
                 actividad,
                 dni_sesion,
             )
         except Exception as e:
-                logger.warning(f"No se pudo conectar con API Valoraciones ({e}). Confirmando en modo local.")
+            logger.warning(f"No se pudo conectar con API Valoraciones ({e}). Confirmando en modo local.")
 
         await guardar_valoracion_db(
-            puntuacion=puntuacion,
-            comentario=comentario,
+            puntuacion=nota,
+            comentario=comentario_limpio,
             instalacion=instalacion,
             actividad=actividad,
             dni=dni_sesion,
             enviada_api_oficial=exito,
         )
 
+        contexto = f" para {actividad} en {instalacion}".strip() if (actividad and instalacion) else (
+            f" sobre {instalacion or actividad}" if (instalacion or actividad) else ""
+        )
+
         if exito:
             logger.info("Valoración guardada en el servidor correctamente.")
-            return (
-                f"Valoración de {puntuacion} sobre 5 registrada con éxito"
-                f"{f' para {actividad} en {instalacion}'.strip() if (actividad or instalacion) else ''}. "
-                "Agradece al usuario su opinión."
-            )
-        
+            return f"Valoración de {nota} sobre 5 registrada con éxito{contexto}. Agradece al usuario su opinión."
 
         return (
-            f"Valoración registrada correctamente (puntuación: {puntuacion}/5"
-            f"{f', asociada a {actividad} {instalacion}'.rstrip() if (actividad or instalacion) else ''}"
-            f"{f', abonado {dni_sesion}' if dni_sesion else ''}). "
+            f"Valoración de {nota} sobre 5 registrada correctamente{contexto}. "
             "Confirma al usuario que su opinión ha quedado guardada y dale las gracias."
         )

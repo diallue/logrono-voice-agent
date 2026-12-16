@@ -127,10 +127,11 @@ def _analizar_con_gemini(sesion: dict, cliente: genai.Client | None) -> dict:
                     temperature=0.0,
                 ),
             )
-            datos = json.loads(respuesta.text or "{}")
-            datos["procesado"] = True
+            datos_crudos = json.loads(respuesta.text or "{}")
+            validado = ResultadoAnaliticaIA.model_validate(datos_crudos).model_dump()
+            validado["procesado"] = True
             time.sleep(0.5)
-            return datos
+            return validado
         except Exception as e:
             err = str(e).lower()
             es_temporal = any(k in err for k in ("503", "429", "timeout", "timed out", "deadline", "unavailable"))

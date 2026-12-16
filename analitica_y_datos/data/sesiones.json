@@ -2977,5 +2977,643 @@
       ],
       "procesado": true
     }
+  },
+  {
+    "session_id": "ses_93e4ec4350",
+    "sala": "web-demo-fcbf330a",
+    "fecha_inicio": "2026-12-16T09:28:05",
+    "fecha_fin": "2026-12-16T09:29:56",
+    "duracion_seg": 111.1,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 4,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para inscripción en actividades o cursos a la carta, pulse o diga 3. Para instalaciones, aforo de gimnasios, balneario o pista de hielo, pulse o diga 4. Para trámites, documentación u horario de oficinas, pulse o diga 5. Y para cualquier otra consulta, pulse o diga 6.",
+        "hora": "09:28:12"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Cuánto cuesta el abono anual?",
+        "hora": "09:28:51"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Cuánto cuesta el abono anual?",
+        "hora": "09:29:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Hola?",
+        "hora": "09:29:18"
+      }
+    ],
+    "analitica_ia": {
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consultar el precio del abono anual",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "abono anual",
+        "precio",
+        "tarifas"
+      ],
+      "procesado": true
+    }
+  },
+  {
+    "session_id": "ses_ed23f197f1",
+    "sala": "web-demo-48b631f9",
+    "fecha_inicio": "2026-12-16T09:37:20",
+    "fecha_fin": "2026-12-16T09:38:39",
+    "duracion_seg": 79.3,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 3,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para inscripción en actividades o cursos a la carta, pulse o diga 3. Para instalaciones,",
+        "hora": "09:37:21"
+      },
+      {
+        "rol": "usuario",
+        "texto": "2",
+        "hora": "09:37:38"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Buenas.",
+        "hora": "09:38:01"
+      }
+    ],
+    "analitica_ia": {
+      "categoria_principal": "Reservas y Localizador",
+      "intencion": "Consultar sobre reservas o localizador tras seleccionar la opción correspondiente en el menú interactivo.",
+      "resuelta": false,
+      "friccion_detectada": false,
+      "tags": [
+        "reservas",
+        "localizador",
+        "menu"
+      ],
+      "procesado": true
+    }
+  },
+  {
+    "session_id": "ses_fee659b918",
+    "sala": "web-demo-1f93289e",
+    "fecha_inicio": "2026-12-16T09:52:56",
+    "fecha_fin": "2026-12-16T09:55:10",
+    "duracion_seg": 134.6,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "obtener_info_instalacion",
+      "buscar_actividad_deportiva"
+    ],
+    "num_turnos": 10,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para inscripción en actividades o cursos a la carta, pulse o diga 3. Para instalaciones, aforo de gimnasios, balneario o pista de hielo, pulse o diga 4. Para trámites, documentación u horario de",
+        "hora": "09:52:58"
+      },
+      {
+        "rol": "usuario",
+        "texto": "3",
+        "hora": "09:53:21"
+      },
+      {
+        "rol": "agente",
+        "texto": "Muy bien, actividades deportivas. ¿Buscas en qué centros se imparte algún deporte concreto, o quieres información sobre inscripciones, actividades a la carta, clases virtuales o el servicio Si no puedes hoy?",
+        "hora": "09:53:21"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Qué actividades tenéis en?",
+        "hora": "09:53:42"
+      },
+      {
+        "rol": "agente",
+        "texto": "¿De qué centro o polideportivo te gustaría consultar las actividades? Tenemos instalaciones como Lobete, La Ribera,",
+        "hora": "09:53:45"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Del Ovete.",
+        "hora": "09:53:53"
+      },
+      {
+        "rol": "agente",
+        "texto": "En el Centro Deportivo Municipal Lobete tienes actividades como natación, gimnasia de mantenimiento, aeróbic para mayores, gimnasia hipopresiva y hockey sobre hielo, entre otras. ¿Te interesa alguna actividad concreta para que te dé sus horarios exactos?",
+        "hora": "09:53:58"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Natación.",
+        "hora": "09:54:20"
+      },
+      {
+        "rol": "agente",
+        "texto": "En el",
+        "hora": "09:54:28"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Hola?",
+        "hora": "09:54:34"
+      }
+    ],
+    "analitica_ia": {
+      "categoria_principal": "Actividades e Inscripciones",
+      "intencion": "Consultar las actividades disponibles de natación en el centro deportivo Lobete",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "actividades",
+        "natación",
+        "lobete",
+        "horarios"
+      ],
+      "procesado": true
+    }
+  },
+  {
+    "session_id": "ses_b24f299db1",
+    "sala": "web-demo-9bd473af",
+    "fecha_inicio": "2026-12-16T10:11:06",
+    "fecha_fin": "2026-12-16T10:13:06",
+    "duracion_seg": 120.5,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 7,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para inscripción en actividades o cursos a la carta, pulse o diga 3. Para instalaciones, aforo de gimnasios, balneario o pista",
+        "hora": "10:11:07"
+      },
+      {
+        "rol": "usuario",
+        "texto": "3",
+        "hora": "10:11:26"
+      },
+      {
+        "rol": "agente",
+        "texto": "Muy bien, actividades deportivas. ¿Buscas en qué centros se imparte algún deporte concreto, o quieres información sobre inscripciones, actividades a la carta, clases virtuales o el servicio Si no puedes hoy?",
+        "hora": "10:11:27"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Hola.",
+        "hora": "10:12:01"
+      },
+      {
+        "rol": "agente",
+        "texto": "Hola, ¿en qué puedo ayudarte hoy en Logroño Deporte?",
+        "hora": "10:12:01"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Hola.",
+        "hora": "10:12:40"
+      },
+      {
+        "rol": "agente",
+        "texto": "Hola, dime en qué te puedo",
+        "hora": "10:12:41"
+      }
+    ],
+    "analitica_ia": {
+      "categoria_principal": "Actividades e Inscripciones",
+      "intencion": "Consultar sobre actividades deportivas e inscripciones pero la llamada se cortó",
+      "resuelta": false,
+      "friccion_detectada": true,
+      "tags": [
+        "actividades",
+        "inscripciones",
+        "cursos",
+        "interrupcion"
+      ],
+      "procesado": true
+    }
+  },
+  {
+    "session_id": "ses_766524c337",
+    "sala": "web-demo-ebc0c262",
+    "fecha_inicio": "2026-12-16T10:13:26",
+    "fecha_fin": "2026-12-16T10:15:32",
+    "duracion_seg": 125.6,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "obtener_info_instalacion",
+      "consultar_web_logrono_deporte",
+      "obtener_ubicacion_instalacion"
+    ],
+    "num_turnos": 14,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas,",
+        "hora": "10:13:28"
+      },
+      {
+        "rol": "usuario",
+        "texto": "3",
+        "hora": "10:13:34"
+      },
+      {
+        "rol": "agente",
+        "texto": "Muy bien, actividades deportivas. ¿Buscas en qué centros se imparte algún deporte concreto, o quieres información sobre inscripciones, actividades a la carta, clases virtuales o el servicio Si no puedes hoy?",
+        "hora": "10:13:34"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Qué actividades tenéis en Lobete?",
+        "hora": "10:13:53"
+      },
+      {
+        "rol": "agente",
+        "texto": "En el Centro Deportivo Municipal Lobete tienes actividades como natación, gimnasia de mantenimiento, aeróbic para mayores, taichí o hockey sobre hielo. Abre de lunes a viernes de ocho de la mañana a diez de la noche, y los fines de semana de nueve de la mañana a nueve de la noche. ¿Te interesa alguna actividad en concreto?",
+        "hora": "10:13:56"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Cuáles son las tarifas para anotación?",
+        "hora": "10:14:19"
+      },
+      {
+        "rol": "agente",
+        "texto": "Para los abonados, el acceso a las piscinas de invierno es gratuito. Si eres usuario sin abono, la entrada diaria cuesta 6,45 euros para adultos y 4,40 euros para menores y mayores de sesenta y seis años, existiendo también tarifas en horario valle. ¿Te gustaría consultar alguna otra tarifa o curso específico?",
+        "hora": "10:14:20"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, me gustaría saber cómo puedo llegar a.",
+        "hora": "10:14:47"
+      },
+      {
+        "rol": "agente",
+        "texto": "El Centro Deportivo Municipal Lobete está en la calle Albia de Castro, número 5. Puedes llegar en",
+        "hora": "10:14:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, no, no, no, los fondos.",
+        "hora": "10:14:57"
+      },
+      {
+        "rol": "agente",
+        "texto": "autobús con la línea 4 bajándote en la parada de Plus Ultra, o con las líneas 4 y 6 en la parada de Eliseo Pinedo, quedando a solo dos o tres",
+        "hora": "10:14:57"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Que no, que no.",
+        "hora": "10:15:06"
+      },
+      {
+        "rol": "agente",
+        "texto": "minutos andando de la entrada. ¿Te puedo",
+        "hora": "10:15:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Que te vayas.",
+        "hora": "10:15:10"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": true,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "resuelta": true,
+      "friccion_detectada": true,
+      "tags": [
+        "instalaciones"
+      ]
+    }
+  },
+  {
+    "session_id": "ses_a213a70f33",
+    "sala": "web-demo-5be612d9",
+    "fecha_inicio": "2026-12-16T10:33:40",
+    "fecha_fin": "2026-12-16T10:36:35",
+    "duracion_seg": 175.6,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "obtener_info_instalacion",
+      "obtener_ubicacion_instalacion",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 13,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para inscripción en actividades o cursos",
+        "hora": "10:33:41"
+      },
+      {
+        "rol": "usuario",
+        "texto": "3",
+        "hora": "10:33:54"
+      },
+      {
+        "rol": "agente",
+        "texto": "Muy bien, actividades deportivas. ¿Buscas en qué centros se imparte algún deporte concreto, o quieres información sobre inscripciones, actividades a la carta, clases virtuales o el servicio Si no puedes hoy?",
+        "hora": "10:33:54"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No, ha sacado unas",
+        "hora": "10:34:28"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perdona, me he despistado un poco. ¿Podrías repetirme qué dato estabas buscando o qué es lo que querías consultar?",
+        "hora": "10:34:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Las Gaunas.",
+        "hora": "10:34:48"
+      },
+      {
+        "rol": "agente",
+        "texto": "El Estadio Municipal Las Gaunas está en la avenida Moncalvillo, 1. Allí se imparten actividades como boxeo, esgrima, ponte en forma corriendo y entrenamiento para personas con discapacidad, entre otras. ¿Te gustaría consultar los horarios de alguna de estas actividades en concreto?",
+        "hora": "10:34:53"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No. No puedo llegar a La Grajera",
+        "hora": "10:35:15"
+      },
+      {
+        "rol": "agente",
+        "texto": "El Parque de La Grajera se",
+        "hora": "10:35:18"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿Hola?",
+        "hora": "10:35:29"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perdona, se me ha cortado un instante. El Campo de Golf de Logroño está en la carretera de Burgos, kilómetro 2. Los fines de semana y festivos puedes llegar con las líneas de autobús metropolitano M3 y M6 hasta la parada de La Grajera, y caminar unos cinco minutos. ¿Te puedo ayudar con algo más?",
+        "hora": "10:35:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Nada más, gracias. Adiós.",
+        "hora": "10:35:54"
+      },
+      {
+        "rol": "agente",
+        "texto": "¡Gracias por llamar a Logroño Deporte! Que pases un gran día y disfrutes del deporte. Hasta luego.",
+        "hora": "10:35:54"
+      }
+    ],
+    "analitica_ia": {
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consultar la ubicación y cómo llegar al Parque de La Grajera",
+      "resuelta": true,
+      "friccion_detectada": true,
+      "tags": [
+        "la grajera",
+        "ubicacion",
+        "transporte",
+        "instalaciones"
+      ],
+      "procesado": true
+    }
+  },
+  {
+    "session_id": "ses_75bb3f5075",
+    "sala": "web-demo-475e04e5",
+    "fecha_inicio": "2026-12-16T13:32:14",
+    "fecha_fin": "2026-12-16T13:32:47",
+    "duracion_seg": 33.5,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [],
+    "num_turnos": 1,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador,",
+        "hora": "13:32:16"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_0188755472",
+    "sala": "web-demo-df402a1b",
+    "fecha_inicio": "2026-12-16T13:35:14",
+    "fecha_fin": "2026-12-16T13:36:38",
+    "duracion_seg": 84.0,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte"
+    ],
+    "num_turnos": 5,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para",
+        "hora": "13:35:15"
+      },
+      {
+        "rol": "usuario",
+        "texto": "He pulsado la opción 1 del menú.",
+        "hora": "13:35:25"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perfecto, tarifas y abonos. ¿Qué precio o modalidad quieres consultar: abono anual, familiar, monoparental, social, abono de verano o entradas sueltas?",
+        "hora": "13:35:25"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Abono anual.",
+        "hora": "13:35:56"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono anual para adultos empadronados cuesta 120,60 euros, mientras que",
+        "hora": "13:36:02"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_2e71043a1e",
+    "sala": "web-demo-57fbacd1",
+    "fecha_inicio": "2026-12-16T13:46:02",
+    "fecha_fin": "2026-12-16T13:47:46",
+    "duracion_seg": 104.8,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte"
+    ],
+    "num_turnos": 8,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas, anulaciones o código localizador, pulse o diga 2. Para",
+        "hora": "13:46:03"
+      },
+      {
+        "rol": "usuario",
+        "texto": "1.",
+        "hora": "13:46:13"
+      },
+      {
+        "rol": "usuario",
+        "texto": "He pulsado la opción 1 del menú.",
+        "hora": "13:46:22"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perfecto, tarifas y abonos. ¿Qué precio o modalidad quieres consultar: abono anual, familiar, monoparental, social, abono de verano o entradas sueltas?",
+        "hora": "13:46:22"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No aparentar.",
+        "hora": "13:46:44"
+      },
+      {
+        "rol": "agente",
+        "texto": "Disculpa, no te he entendido bien. ¿Podrías repetirme qué tarifa o modalidad de abono quieres consultar?",
+        "hora": "13:46:45"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Monoparental",
+        "hora": "13:47:02"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono familiar monoparental tiene una cuota anual de 120,60 euros para personas empadronadas. Incluye el",
+        "hora": "13:47:09"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
+  },
+  {
+    "session_id": "ses_7d5823b831",
+    "sala": "web-demo-b85fb891",
+    "fecha_inicio": "2026-12-16T14:04:27",
+    "fecha_fin": "2026-12-16T14:07:21",
+    "duracion_seg": 173.9,
+    "abonado_hash": "anonimo",
+    "herramientas_usadas": [
+      "consultar_web_logrono_deporte",
+      "finalizar_llamada"
+    ],
+    "num_turnos": 14,
+    "dialogo": [
+      {
+        "rol": "agente",
+        "texto": "Hola, bienvenido a Logroño Deporte. Para tarifas o abonos, pulse o diga 1. Para reservas o código localizador, pulse o diga 2. Para actividades o cursos, pulse o diga",
+        "hora": "14:04:29"
+      },
+      {
+        "rol": "usuario",
+        "texto": "1.",
+        "hora": "14:04:39"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perfecto, tarifas y abonos. ¿Qué modalidad quieres consultar: abono anual, familiar, monoparental, social, de verano o entradas sueltas?",
+        "hora": "14:04:41"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Monoparental.",
+        "hora": "14:04:53"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono familiar monoparental para personas empadronadas tiene una cuota anual de 120,60",
+        "hora": "14:05:05"
+      },
+      {
+        "rol": "usuario",
+        "texto": "¿No me puedes decir nada más sobre él?",
+        "hora": "14:05:18"
+      },
+      {
+        "rol": "agente",
+        "texto": "El abono familiar monoparental está destinado a familias empadronadas en Logroño formadas por un solo progenitor que ostente en exclusiva la patria potestad de los hijos. Para solicitarlo debes acreditar la situación mediante la documentación correspondiente como libro de familia o resolución judicial.",
+        "hora": "14:05:21"
+      },
+      {
+        "rol": "usuario",
+        "texto": "No.",
+        "hora": "14:05:48"
+      },
+      {
+        "rol": "agente",
+        "texto": "Perdona, entiendo que no querías eso. ¿Qué otra consulta sobre tarifas, abonos o cualquier otro servicio te gustaría realizar?",
+        "hora": "14:05:49"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Sobre abonos anuales,",
+        "hora": "14:06:06"
+      },
+      {
+        "rol": "usuario",
+        "texto": "y sobre abonos mensuales.",
+        "hora": "14:06:13"
+      },
+      {
+        "rol": "agente",
+        "texto": "Los abonos en Logroño Deporte son de carácter anual para los servicios generales, existiendo cuotas para adultos de 120,60 euros y para menores o mayores de 66 años de 80,40 euros. Ten en cuenta que no se contemplan abonos mensuales generales, aunque sí existen abonos mensuales específicos para las salas de musculación por 14,50 euros para abonados.",
+        "hora": "14:06:14"
+      },
+      {
+        "rol": "usuario",
+        "texto": "Vale, gracias. Adiós.",
+        "hora": "14:06:46"
+      },
+      {
+        "rol": "agente",
+        "texto": "De nada, ha sido un placer atenderle. ¡Hasta pronto y que tenga un buen día!",
+        "hora": "14:06:48"
+      }
+    ],
+    "analitica_ia": {
+      "procesado": false,
+      "categoria_principal": "Pendiente de análisis nocturno",
+      "intencion": "",
+      "resuelta": true,
+      "friccion_detectada": false,
+      "tags": []
+    }
   }
 ]

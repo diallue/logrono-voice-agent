@@ -21,10 +21,57 @@ logger = logging.getLogger("logrono-voice-agent")
 logger.setLevel(logging.INFO)
 
 _KEYTERMS_LOGRONO = [
-    "Logroño Deporte", "Lobete", "La Ribera", "Las Gaunas", "Las Norias", "Pradoviejo", "Varea", "El Cortijo", "La Grajera", "Chiribitas",
-    "Titín III", "El Revellín", "Valdegastea", "Murrieta", "Espartero", "Gonzalo de Berceo", "Vélez de Guevara", "hidrotermal", "musculación",
-    "localizador", "SEPA", "C.D.M", "CDM", "anular", "cancelar",
+    "Logroño Deporte", "Lobete", "C.D.M.", "CDM", "La Ribera", "Las Gaunas",
+    "Gaunas", "Las Norias", "Pradoviejo", "Varea", "El Cortijo", "La Grajera",
+    "Chiribitas", "Titín III", "El Revellín", "Valdegastea", "Murrieta",
+    "Espartero", "Gonzalo de Berceo", "Vélez de Guevara", "pista de hielo",
+    "piscina", "natación", "hidrotermal", "musculación", "localizador",
+    "monoparental", "anular", "cancelar", "SEPA",
 ]
+
+
+def _parsear_velocidad_tts(valor_raw: str | None) -> float:
+    """Convierte GOOGLE_TTS_SPEED de forma segura (acepta coma decimal y acota entre 0.5 y 1.5)."""
+    texto = (valor_raw or "").strip().replace(",", ".")
+    if not texto:
+        return 1.0
+    try:
+        velocidad = float(texto)
+    except ValueError:
+        logger.warning(f"GOOGLE_TTS_SPEED inválido ('{valor_raw}'); usando 1.0.")
+        return 1.0
+    return max(0.5, min(1.5, velocidad))
+
+
+def _resolver_credenciales_google_tts() -> str | None:
+    """Localiza google-tts-key.json tanto en local (Windows) como en Docker."""
+    ruta_env = os.getenv("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
+    if ruta_env and Path(ruta_env).is_file():
+        return ruta_env
+    ruta_local = Path(__file__).resolve().parent / "google-tts-key.json"
+    if ruta_local.is_file():
+        return str(ruta_local)
+    return None
+
+
+def _crear_motor_tts():
+    """Usa Google Cloud Chirp 3: HD si hay credenciales; si no, cae a Deepgram Aura-2."""
+    creds_google = _resolver_credenciales_google_tts()
+    if creds_google:
+        voz = os.getenv("GOOGLE_TTS_VOICE", "es-ES-Chirp3-HD-Leda").strip() or "es-ES-Chirp3-HD-Leda"
+        velocidad = _parsear_velocidad_tts(os.getenv("GOOGLE_TTS_SPEED"))
+        kwargs: dict = {
+            "language": "es-ES",
+            "voice_name": voz,
+            "credentials_file": creds_google,
+        }
+        if velocidad != 1.0:
+            kwargs["speaking_rate"] = velocidad
+        return google.TTS(**kwargs), f"Google {voz}"
+
+    tts_model = os.getenv("DEEPGRAM_TTS_MODEL", "aura-2-carina-es").strip() or "aura-2-carina-es"
+    logger.warning("No se encontró google-tts-key.json; usando Deepgram Aura-2 como respaldo.")
+    return deepgram.TTS(model=tts_model), f"Deepgram {tts_model} (respaldo)"
 
 
 def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> list[dict]:
@@ -63,9 +110,9 @@ def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> li
 
 
 def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
-    """Construye la sesión de voz en modo 'modular' (STT+LLM+TTS) o 'realtime' (multimodal)."""
+    """Construye la sesión de voz en modo 'modular' (por defecto) o 'realtime'."""
     if modo == "realtime":
-        logger.info("[MODO] Iniciando sesión en modo MULTIMODAL REALTIME (gemini-3.8-live)")
+        logger.info("[MODO] MULTIMODAL REALTIME (gemini-3.8-live)")
         return AgentSession(
             llm=google.realtime.RealtimeModel(
                 model="gemini-3.8-live",
@@ -87,14 +134,10 @@ def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
         )
 
     llm_model = os.getenv("GEMINI_LLM_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
-    tts_model = os.getenv("DEEPGRAM_TTS_MODEL", "aura-2-carina-es").strip() or "aura-2-carina-es"
-    logger.info(f"[MODO] Iniciando sesión en modo MODULAR STREAMING (Nova-3 + {llm_model} + {tts_model})")
+    tts_engine, tts_label = _crear_motor_tts()
+    logger.info(f"[MODO] MODULAR STREAMING (BVC + Silero VAD + Nova-3 + {llm_model} + {tts_label})")
     return AgentSession(
-        vad=silero.VAD.load(
-            activation_threshold=0.65,
-            min_speech_duration=0.12,
-            min_silence_duration=0.7,
-        ),
+        vad=silero.VAD.load(min_silence_duration=0.45),
         stt=deepgram.STT(
             model="nova-3",
             language="es",
@@ -107,12 +150,10 @@ def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
             api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
             temperature=0.2,
         ),
-        tts=deepgram.TTS(
-            model=tts_model,
-        ),
-        min_endpointing_delay=0.95,
-        max_endpointing_delay=3.0,
-        min_interruption_duration=0.35,
+        tts=tts_engine,
+        min_endpointing_delay=0.45,
+        max_endpointing_delay=1.5,
+        min_interruption_duration=0.4,
         min_interruption_words=1,
         resume_false_interruption=False,
     )
@@ -126,17 +167,17 @@ class Assistant(Agent, LogronoDeporteTools):
 
     async def on_enter(self) -> None:
         logger.info("Agente conectado a la sala. Emitiendo saludo inicial...")
-        await asyncio.sleep(0.4)
+        await asyncio.sleep(0.3)
         if self._modo_pipeline == "realtime":
             await self.session.generate_reply(
                 user_input="Hola, acabo de llamar.",
-                instructions=f"Saluda al usuario inmediatamente diciendo exactamente este mensaje completo: '{GREETING_MESSAGE}'",
+                instructions=f"Saluda al usuario diciendo exactamente: '{GREETING_MESSAGE}'",
             )
         else:
             await self.session.say(GREETING_MESSAGE, allow_interruptions=True)
 
 
-server = AgentServer()
+server = AgentServer(num_idle_processes=1)
 
 
 @server.rtc_session()
@@ -150,8 +191,7 @@ async def my_agent(ctx: agents.JobContext):
     herramientas_usadas: list[str] = []
 
     asistente = Assistant(modo=modo)
-    instrucciones_actuales = obtener_instrucciones_con_fecha()
-    session = _crear_sesion_voz(modo, instrucciones_actuales)
+    session = _crear_sesion_voz(modo, obtener_instrucciones_con_fecha())
 
     @session.on("conversation_item_added")
     def on_conversation_item(event):
@@ -183,7 +223,6 @@ async def my_agent(ctx: agents.JobContext):
             if asistente.sesion_abonado.get("verificado")
             else ""
         )
-
         await guardar_sesion_llamada_db(
             sala=ctx.room.name or "consola-local",
             inicio_iso=inicio_iso,
@@ -198,11 +237,11 @@ async def my_agent(ctx: agents.JobContext):
     @ctx.room.on("sip_dtmf_received")
     def on_dtmf_received(dtmf: rtc.SipDTMF):
         if dtmf.digit:
-            logger.info(f"[DTMF] Tecla pulsada por el usuario: '{dtmf.digit}'")
+            logger.info(f"[DTMF] Tecla pulsada: '{dtmf.digit}'")
             asyncio.create_task(
                 session.generate_reply(
-                    user_input=f"He pulsado la tecla {dtmf.digit} del menú.",
-                    instructions=f"El usuario acaba de pulsar la opción {dtmf.digit} del menú inicial. Atiéndele según esa opción.",
+                    user_input=f"He pulsado la opción {dtmf.digit} del menú.",
+                    instructions=f"Atiende al usuario según la opción {dtmf.digit} del menú inicial.",
                 )
             )
 

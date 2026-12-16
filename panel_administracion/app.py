@@ -1,4 +1,5 @@
 import asyncio
+import ipaddress
 import os
 import secrets
 import sys
@@ -7,6 +8,7 @@ import uuid
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
+from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
@@ -33,7 +35,7 @@ _HISTORIAL_TOKENS_IP: dict[str, list[float]] = defaultdict(list)
 
 app = FastAPI(
     title="Panel de Administración — Agente de Voz Logroño Deporte",
-    version="1.1.0",
+    version="1.2.0",
 )
 
 
@@ -41,7 +43,49 @@ class ContenidoMarkdown(BaseModel):
     contenido: str
 
 
-def _verificar_admin(credenciales: HTTPBasicCredentials | None = Depends(_SECURITY)) -> str:
+_REDES_PROXY_CONFIABLE = (
+    ipaddress.ip_network("127.0.0.0/8"),
+    ipaddress.ip_network("10.0.0.0/8"),
+    ipaddress.ip_network("172.16.0.0/12"),
+    ipaddress.ip_network("192.168.0.0/16"),
+    ipaddress.ip_network("::1/128"),
+)
+
+
+def _es_proxy_confiable(host: str) -> bool:
+    """Confía en cabeceras reenviadas solo si la conexión llega desde loopback, red Docker o TestClient."""
+    if not host or host in ("localhost", "testclient"):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+        return any(ip in red for red in _REDES_PROXY_CONFIABLE)
+    except ValueError:
+        return False
+
+
+def _obtener_ip_cliente(request: Request) -> str:
+    peer = request.client.host if request.client else ""
+    if _es_proxy_confiable(peer):
+        for cabecera in ("cf-connecting-ip", "x-forwarded-for"):
+            valor = (request.headers.get(cabecera) or "").split(",")[0].strip()
+            if valor:
+                return valor
+    return peer or "desconocida"
+
+
+def _purgar_rate_limit_expirado(ahora: float) -> None:
+    """Elimina entradas antiguas para evitar crecimiento indefinido en memoria."""
+    if len(_HISTORIAL_TOKENS_IP) < 100:
+        return
+    expiradas = [
+        ip for ip, marcas in _HISTORIAL_TOKENS_IP.items()
+        if not any(ahora - t < _RATE_LIMIT_VENTANA_SEG for t in marcas)
+    ]
+    for ip in expiradas:
+        _HISTORIAL_TOKENS_IP.pop(ip, None)
+
+
+def _verificar_admin(credenciales: Annotated[HTTPBasicCredentials | None, Depends(_SECURITY)],) -> str:
     """Protege el panel si PANEL_PASSWORD está definido en .env; en local sin contraseña permite acceso."""
     clave_esperada = os.getenv("PANEL_PASSWORD", "").strip()
     if not clave_esperada:
@@ -91,8 +135,10 @@ async def servir_dashboard():
 
 @app.get("/api/resumen", dependencies=[Depends(_verificar_admin)])
 async def obtener_resumen():
-    sesiones = obtener_sesiones_guardadas()
-    valoraciones = obtener_valoraciones_guardadas()
+    sesiones, valoraciones = await asyncio.gather(
+        asyncio.to_thread(obtener_sesiones_guardadas),
+        asyncio.to_thread(obtener_valoraciones_guardadas),
+    )
 
     total_llamadas = len(sesiones)
     duraciones = [float(s.get("duracion_seg", 0)) for s in sesiones]
@@ -188,7 +234,7 @@ async def listar_sesiones(
     solo_friccion: bool = Query(default=False),
     solo_no_resueltas: bool = Query(default=False),
 ):
-    sesiones = obtener_sesiones_guardadas()
+    sesiones = await asyncio.to_thread(obtener_sesiones_guardadas)
     resultado = []
 
     for s in sesiones:
@@ -207,7 +253,7 @@ async def listar_sesiones(
 
 @app.get("/api/valoraciones", dependencies=[Depends(_verificar_admin)])
 async def listar_valoraciones():
-    valoraciones = obtener_valoraciones_guardadas()
+    valoraciones = await asyncio.to_thread(obtener_valoraciones_guardadas)
     valoraciones.sort(key=lambda x: x.get("fecha", ""), reverse=True)
     return valoraciones
 
@@ -241,9 +287,10 @@ async def listar_archivos_conocimiento():
 @app.get("/api/conocimiento/{nombre_archivo}", dependencies=[Depends(_verificar_admin)])
 async def leer_archivo_conocimiento(nombre_archivo: str):
     ruta = _resolver_archivo_md(nombre_archivo)
+    contenido = await asyncio.to_thread(ruta.read_text, "utf-8")
     return {
         "nombre": ruta.name,
-        "contenido": ruta.read_text(encoding="utf-8"),
+        "contenido": contenido,
     }
 
 
@@ -270,8 +317,6 @@ async def lanzar_sincronizacion_web():
     }
 
 
-# --- RUTAS PÚBLICAS (/health, /llamar, /api/livekit-token) ---
-
 @app.get("/health")
 async def healthcheck():
     return {"status": "ok"}
@@ -289,11 +334,10 @@ async def servir_pagina_llamada():
 async def generar_token_llamada(request: Request):
     from livekit.api import AccessToken, VideoGrants
 
-    ip_cliente = (request.headers.get("x-forwarded-for") or "").split(",")[0].strip()
-    if not ip_cliente:
-        ip_cliente = request.client.host if request.client else "desconocida"
-
+    ip_cliente = _obtener_ip_cliente(request)
     ahora = time.time()
+    _purgar_rate_limit_expirado(ahora)
+
     marcas = [t for t in _HISTORIAL_TOKENS_IP[ip_cliente] if ahora - t < _RATE_LIMIT_VENTANA_SEG]
     if len(marcas) >= _RATE_LIMIT_MAX_LLAMADAS:
         raise HTTPException(status_code=429, detail="Límite temporal de llamadas alcanzado. Inténtalo más tarde.")
