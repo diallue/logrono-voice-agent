@@ -8,6 +8,11 @@ Normativa de Reservas y Código Localizador:
 - Pérdida de Localizador: Puede reimprimirse en 'Compra y Reserva -> Modificar/Anular' (opción Imprimir) con la fecha de compra/reserva, en el Portal del Abonado o llamando al 941 27 70 55.
 - Cancelación de reserva: Online con fecha y localizador hasta 1 hora antes del inicio.
 - Sanción: 3 reservas sin asistir y sin cancelar conllevan 1 mes sin poder reservar.
+- Mapa oficial de pistas reservables por centro:
+  * Pádel (6 pistas de cristal) y Tenis (8 pistas: 7 de resina y 1 de tierra batida): únicamente en C.D.M. Las Norias (C.D.M. Lobete, C.D.M. La Ribera y C.D.M. Las Gaunas NO tienen pistas de pádel ni de tenis).
+  * Frontones: C.D.M. Las Norias (2 frontones), C.D.M. Las Gaunas (frontón largo), Frontón Municipal El Revellín y Frontón Municipal Titín III.
+  * Pistas polideportivas cubiertas (fútbol sala, baloncesto, balonmano, voleibol): C.D.M. Lobete, C.D.M. La Ribera, C.D.M. Las Gaunas y los Polideportivos Municipales.
+  * Campos de fútbol: Ciudad del Fútbol de Pradoviejo, C.D.M. La Ribera, Campo de fútbol de Varea, El Salvador y La Estrella.
 
 ---
 

@@ -8,7 +8,6 @@ import uuid
 from collections import Counter, defaultdict
 from datetime import datetime
 from pathlib import Path
-from typing import Annotated
 
 from dotenv import load_dotenv
 from fastapi import Depends, FastAPI, HTTPException, Query, Request, status
@@ -24,6 +23,11 @@ from analitica_y_datos.batch_analitico import ejecutar_batch_nocturno
 from analitica_y_datos.database import (
     obtener_sesiones_guardadas,
     obtener_valoraciones_guardadas,
+)
+from analitica_y_datos.transferencias import (
+    actualizar_estado_transferencia,
+    listar_transferencias,
+    obtener_transferencia,
 )
 from datos_web.sincronizar_web import RUTA_CONOCIMIENTO, sincronizar_conocimiento
 
@@ -85,7 +89,10 @@ def _purgar_rate_limit_expirado(ahora: float) -> None:
         _HISTORIAL_TOKENS_IP.pop(ip, None)
 
 
-def _verificar_admin(credenciales: Annotated[HTTPBasicCredentials | None, Depends(_SECURITY)],) -> str:
+_DEP_SEGURIDAD = Depends(_SECURITY)
+
+
+def _verificar_admin(credenciales: HTTPBasicCredentials | None = _DEP_SEGURIDAD) -> str:
     """Protege el panel si PANEL_PASSWORD está definido en .env; en local sin contraseña permite acceso."""
     clave_esperada = os.getenv("PANEL_PASSWORD", "").strip()
     if not clave_esperada:
@@ -361,3 +368,96 @@ async def generar_token_llamada(request: Request):
         .to_jwt()
     )
     return {"url": url, "token": token, "room": sala}
+
+
+@app.get("/api/transferencias", dependencies=[Depends(_verificar_admin)])
+async def obtener_cola_transferencias():
+    lista = await asyncio.to_thread(listar_transferencias)
+    pendientes = sum(1 for item in lista if item.get("estado") == "pendiente")
+    return {"pendientes": pendientes, "transferencias": lista}
+
+
+@app.post("/api/transferencias/{transfer_id}/atender")
+async def atender_transferencia(
+    transfer_id: str,
+    usuario: str = Depends(_verificar_admin),
+):
+    from livekit.api import AccessToken, VideoGrants
+
+    solicitud = await asyncio.to_thread(obtener_transferencia, transfer_id)
+    if solicitud is None:
+        raise HTTPException(status_code=404, detail="Solicitud de transferencia no encontrada.")
+    if solicitud.get("estado") != "pendiente":
+        raise HTTPException(
+            status_code=409,
+            detail=f"La solicitud ya no está pendiente (estado: {solicitud.get('estado')}).",
+        )
+
+    load_dotenv(RUTA_RAIZ / ".env")
+    url = os.getenv("LIVEKIT_URL")
+    api_key = os.getenv("LIVEKIT_API_KEY")
+    api_secret = os.getenv("LIVEKIT_API_SECRET")
+    if not all([url, api_key, api_secret]):
+        raise HTTPException(status_code=500, detail="Faltan credenciales de LiveKit en .env")
+
+    try:
+        actualizada = await asyncio.to_thread(
+            actualizar_estado_transferencia,
+            transfer_id,
+            "atendida",
+            usuario,
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=409, detail=str(err)) from err
+
+    sala = solicitud["sala"]
+    identidad = f"operador-{uuid.uuid4().hex[:6]}"
+    token = (
+        AccessToken(api_key, api_secret)
+        .with_identity(identidad)
+        .with_name("Operador Logroño Deporte")
+        .with_grants(VideoGrants(room_join=True, room=sala))
+        .to_jwt()
+    )
+    return {
+        "url": url,
+        "token": token,
+        "room": sala,
+        "identity": identidad,
+        "transferencia": actualizada,
+    }
+
+
+@app.post("/api/transferencias/{transfer_id}/finalizar")
+async def finalizar_transferencia(
+    transfer_id: str,
+    usuario: str = Depends(_verificar_admin),
+):
+    actualizada = await asyncio.to_thread(
+        actualizar_estado_transferencia,
+        transfer_id,
+        "finalizada",
+        usuario,
+    )
+    if actualizada is None:
+        raise HTTPException(status_code=404, detail="Solicitud de transferencia no encontrada.")
+    return {"ok": True, "transferencia": actualizada}
+
+
+@app.post("/api/transferencias/{transfer_id}/descartar")
+async def descartar_transferencia(
+    transfer_id: str,
+    usuario: str = Depends(_verificar_admin),
+):
+    try:
+        actualizada = await asyncio.to_thread(
+            actualizar_estado_transferencia,
+            transfer_id,
+            "descartada",
+            usuario,
+        )
+    except ValueError as err:
+        raise HTTPException(status_code=409, detail=str(err)) from err
+    if actualizada is None:
+        raise HTTPException(status_code=404, detail="Solicitud de transferencia no encontrada.")
+    return {"ok": True, "transferencia": actualizada}

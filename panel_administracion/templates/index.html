@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   <script src="https://code.highcharts.com/highcharts.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2/dist/livekit-client.umd.min.js"></script>
   <style>
     :root {
       --bg-canvas: #F3F1EB;
@@ -945,6 +946,176 @@
       .tool-row { grid-template-columns: 1fr 48px; }
       .tool-track { grid-column: 1 / -1; order: 3; }
     }
+
+    /* --- OPERADOR EN VIVO (WARM HANDOFF) --- */
+    .nav-count.alert-live {
+      background: var(--accent-rioja);
+      color: #FFFFFF;
+      animation: op-pulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes op-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+
+    .handoff-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--sp-4);
+      padding: 12px var(--sp-5);
+      margin-bottom: var(--sp-5);
+      background: var(--accent-rioja-soft);
+      border: 1px solid var(--accent-rioja);
+      border-left: 4px solid var(--accent-rioja);
+      border-radius: var(--radius-sm);
+    }
+
+    .handoff-banner[hidden] { display: none; }
+
+    .handoff-banner-text {
+      font-size: 0.9rem;
+      color: var(--ink-primary);
+    }
+
+    .handoff-banner-text strong { color: var(--accent-rioja); }
+
+    .op-active-bar {
+      background: var(--bg-scoreboard);
+      color: var(--ink-on-dark);
+      border: 1px solid var(--border-dark);
+      border-top: 3px solid #22C55E;
+      border-radius: var(--radius-sm);
+      padding: var(--sp-5);
+      margin-bottom: var(--sp-5);
+    }
+
+    .op-active-bar[hidden] { display: none; }
+
+    .op-active-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--sp-4);
+    }
+
+    .op-live-meta {
+      display: flex;
+      align-items: center;
+      gap: var(--sp-3);
+      flex-wrap: wrap;
+    }
+
+    .op-live-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #22C55E;
+      flex-shrink: 0;
+    }
+
+    .op-timer {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-scoreboard-cell);
+      border: 1px solid var(--border-dark);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .op-active-motivo {
+      margin: var(--sp-3) 0 0;
+      font-size: 0.9rem;
+      color: var(--ink-on-dark-muted);
+    }
+
+    .op-active-context {
+      margin-top: var(--sp-4);
+      padding-top: var(--sp-3);
+      border-top: 1px solid var(--border-dark);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .op-ctx-line {
+      font-size: 0.83rem;
+      line-height: 1.4;
+      color: var(--ink-on-dark);
+    }
+
+    .op-ctx-role {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--ink-on-dark-muted);
+      margin-right: 6px;
+    }
+
+    .op-queue-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+      gap: var(--sp-4);
+      margin-bottom: var(--sp-6);
+    }
+
+    .op-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--accent-rioja);
+      border-radius: var(--radius-sm);
+      padding: var(--sp-5);
+      display: flex;
+      flex-direction: column;
+      gap: var(--sp-3);
+    }
+
+    .op-card-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: var(--sp-2);
+    }
+
+    .op-card-room {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    .op-card-motivo {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .op-transcript-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: var(--sp-3);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 180px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+      line-height: 1.4;
+    }
+
+    .op-card-actions {
+      display: flex;
+      gap: var(--sp-2);
+      margin-top: auto;
+      padding-top: var(--sp-2);
+    }
   </style>
 </head>
 <body>
@@ -975,6 +1146,10 @@
           <span>Base de conocimiento</span>
           <span class="nav-count" id="navDocs">5</span>
         </button>
+        <button class="nav-btn" data-view="operador" role="tab" aria-selected="false">
+          <span>Operador en vivo</span>
+          <span class="nav-count" id="navOperador" hidden>0</span>
+        </button>
       </nav>
 
       <div class="rail-footer">
@@ -987,6 +1162,12 @@
     </aside>
 
     <main class="workspace">
+      <div id="handoffAlertBanner" class="handoff-banner" hidden role="alert">
+        <div class="handoff-banner-text" id="handoffBannerText">
+          <strong>Llamada en espera de operador humano</strong>
+        </div>
+        <button class="btn btn-primary" id="btnIrOperador">Atender ahora</button>
+      </div>
       <!-- VISTA 1: RESUMEN -->
       <section id="view-resumen" class="view-panel active" role="tabpanel">
         <div class="view-header">
@@ -1167,6 +1348,55 @@
           </div>
         </div>
       </section>
+
+      <!-- VISTA 5: OPERADOR EN VIVO (WARM HANDOFF) -->
+      <section id="view-operador" class="view-panel" role="tabpanel">
+        <div class="view-header">
+          <div>
+            <h2 class="view-title">Transferencias a operador humano</h2>
+            <p class="view-desc">Atiende llamadas derivadas desde el asistente con el contexto anonimizado antes de descolgar.</p>
+          </div>
+          <div class="actions-row">
+            <button class="btn" id="btnRecargarOperador">Actualizar cola</button>
+          </div>
+        </div>
+
+        <div id="opActiveCall" class="op-active-bar" hidden>
+          <div class="op-active-top">
+            <div class="op-live-meta">
+              <span class="op-live-dot" aria-hidden="true"></span>
+              <strong>En línea con ciudadano</strong>
+              <span class="op-timer" id="opTimer">00:00</span>
+              <span class="op-card-room" id="opActiveRoom"></span>
+            </div>
+            <div class="actions-row">
+              <button class="btn" id="btnOpMute">Silenciar micrófono</button>
+              <button class="btn btn-primary" id="btnOpColgar">Colgar llamada</button>
+            </div>
+          </div>
+          <p class="op-active-motivo" id="opActiveMotivo"></p>
+          <div class="op-active-context" id="opActiveContext"></div>
+        </div>
+
+        <div id="opQueueList" class="op-queue-grid"></div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Hora</th>
+                <th>Sala</th>
+                <th>Motivo</th>
+                <th>Estado</th>
+                <th>Operador</th>
+              </tr>
+            </thead>
+            <tbody id="opHistoryBody">
+              <tr><td colspan="5">Sin transferencias registradas todavía.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
   </div>
 
@@ -1181,7 +1411,8 @@
       consultar_ocupacion_gimnasios: "Aforo de gimnasios en directo",
       consultar_cursos_abonado: "Consulta de cursos por DNI",
       registrar_valoracion: "Registro de valoración",
-      finalizar_llamada: "Cierre de llamada"
+      finalizar_llamada: "Cierre de llamada",
+      solicitar_operador_humano: "Transferencia a operador humano"
     };
 
     const state = {
@@ -1207,7 +1438,7 @@
 
     function highlightRgpd(str) {
       return esc(str).replace(
-        /\[(DNI|TELEFONO|EMAIL|IBAN)_PROTEGIDO\]/g,
+        /\[(DNI|TELEFONO|EMAIL|IBAN|TARJETA)_PROTEGIDO\]/g,
         '<mark class="rgpd-mask">[$1_PROTEGIDO]</mark>'
       );
     }
@@ -1270,6 +1501,7 @@
         if (view === "llamadas") loadSesiones();
         if (view === "valoraciones") loadValoraciones();
         if (view === "conocimiento") loadConocimiento();
+        if (view === "operador") loadTransferencias();
       });
     });
 
@@ -1747,8 +1979,251 @@
       }
     });
 
+    /* --- VISTA 5: OPERADOR EN VIVO (WARM HANDOFF WEBRTC) --- */
+    let opRoom = null;
+    let opActiveTransferId = null;
+    let opMuted = false;
+    let opTimerInterval = null;
+    let opElapsedSec = 0;
+    let lastPendientesCount = 0;
+
+    function fmtOpTimer(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function stopOpTimer() {
+      if (opTimerInterval) {
+        clearInterval(opTimerInterval);
+        opTimerInterval = null;
+      }
+    }
+
+    function limpiarAudiosOperador() {
+      document.querySelectorAll("audio[data-op-lk]").forEach((el) => el.remove());
+    }
+
+    function renderResumenTurnosHtml(turnos, darkMode = false) {
+      if (!turnos || !turnos.length) {
+        return darkMode
+          ? '<div class="op-ctx-line">Sin conversación previa registrada.</div>'
+          : '<div>Sin conversación previa registrada.</div>';
+      }
+      return turnos.map((t) => {
+        const rolTxt = t.rol === "usuario" ? "Ciudadano" : "Asistente";
+        if (darkMode) {
+          return `<div class="op-ctx-line"><span class="op-ctx-role">${rolTxt} ${esc(t.hora || "")}</span>${highlightRgpd(t.texto)}</div>`;
+        }
+        return `<div><strong>${rolTxt}:</strong> ${highlightRgpd(t.texto)}</div>`;
+      }).join("");
+    }
+
+    function irAVistaOperador() {
+      const btn = document.querySelector('.nav-btn[data-view="operador"]');
+      if (btn) btn.click();
+    }
+
+    $("btnIrOperador").addEventListener("click", irAVistaOperador);
+    $("btnRecargarOperador").addEventListener("click", () => loadTransferencias());
+
+    async function loadTransferencias() {
+      try {
+        const data = await apiJson("/api/transferencias");
+        const lista = data.transferencias || [];
+        const pendientes = lista.filter((x) => x.estado === "pendiente");
+        const badge = $("navOperador");
+        badge.textContent = pendientes.length;
+        badge.hidden = pendientes.length === 0;
+        badge.classList.toggle("alert-live", pendientes.length > 0);
+
+        const banner = $("handoffAlertBanner");
+        if (pendientes.length > 0 && state.activeView !== "operador" && !opRoom) {
+          $("handoffBannerText").innerHTML =
+            `<strong>${pendientes.length} llamada(s) esperando operador humano:</strong> ${esc(pendientes[0].motivo)}`;
+          banner.hidden = false;
+        } else {
+          banner.hidden = true;
+        }
+
+        if (pendientes.length > lastPendientesCount) {
+          showToast(`Nueva solicitud de operador humano: ${pendientes[0].motivo}`, "ok");
+        }
+        lastPendientesCount = pendientes.length;
+
+        const queueEl = $("opQueueList");
+        if (!pendientes.length) {
+          queueEl.innerHTML =
+            '<div class="empty-state" style="grid-column:1/-1;"><strong>No hay llamadas en espera</strong>Cuando un ciudadano pida hablar con una persona en /llamar, aparecerá aquí con su contexto anonimizado.</div>';
+        } else {
+          queueEl.innerHTML = pendientes.map((tr) => `
+            <article class="op-card">
+              <div class="op-card-head">
+                <span class="op-card-room">${esc(tr.sala)} · ${fmtFecha(tr.fecha_solicitud)}</span>
+                ${tr.abonado_verificado ? '<span class="badge ok">DNI verificado</span>' : '<span class="badge">Sin DNI</span>'}
+              </div>
+              <h3 class="op-card-motivo">${highlightRgpd(tr.motivo)}</h3>
+              <div class="op-transcript-box">${renderResumenTurnosHtml(tr.resumen_dialogo, false)}</div>
+              <div class="op-card-actions">
+                <button class="btn btn-primary" data-op-atender="${esc(tr.transfer_id)}" ${opRoom ? "disabled" : ""}>Atender llamada</button>
+                <button class="btn" data-op-descartar="${esc(tr.transfer_id)}">Descartar</button>
+              </div>
+            </article>
+          `).join("");
+
+          queueEl.querySelectorAll("[data-op-atender]").forEach((btn) => {
+            btn.addEventListener("click", () => atenderTransferencia(btn.dataset.opAtender, btn));
+          });
+          queueEl.querySelectorAll("[data-op-descartar]").forEach((btn) => {
+            btn.addEventListener("click", () => descartarTransferencia(btn.dataset.opDescartar));
+          });
+        }
+
+        const histBody = $("opHistoryBody");
+        if (!lista.length) {
+          histBody.innerHTML = '<tr><td colspan="5">Sin transferencias registradas todavía.</td></tr>';
+        } else {
+          histBody.innerHTML = lista.slice(0, 12).map((tr) => `
+            <tr>
+              <td>${fmtFecha(tr.fecha_solicitud)}</td>
+              <td><code>${esc(tr.sala)}</code></td>
+              <td>${highlightRgpd(tr.motivo)}</td>
+              <td><span class="badge ${tr.estado === "pendiente" ? "warn" : (tr.estado === "atendida" || tr.estado === "finalizada" ? "ok" : "")}">${esc(tr.estado)}</span></td>
+              <td>${esc(tr.operador || "—")}</td>
+            </tr>
+          `).join("");
+        }
+      } catch (err) {
+        console.error("Error consultando transferencias:", err);
+      }
+    }
+
+    async function colgarOperador(aviso = "Llamada con el ciudadano finalizada.") {
+      stopOpTimer();
+      const trId = opActiveTransferId;
+      opActiveTransferId = null;
+
+      if (opRoom) {
+        const r = opRoom;
+        opRoom = null;
+        try { await r.disconnect(); } catch (_) {}
+      }
+      limpiarAudiosOperador();
+      opMuted = false;
+      $("opActiveCall").hidden = true;
+      $("btnOpMute").textContent = "Silenciar micrófono";
+
+      if (trId) {
+        try {
+          await apiJson(`/api/transferencias/${encodeURIComponent(trId)}/finalizar`, { method: "POST" });
+        } catch (_) {}
+      }
+      if (aviso) showToast(aviso, "ok");
+      await loadTransferencias();
+    }
+
+    async function atenderTransferencia(transferId, triggerBtn) {
+      if (opRoom) return;
+      if (triggerBtn) {
+        triggerBtn.disabled = true;
+        triggerBtn.textContent = "Conectando…";
+      }
+
+      try {
+        const res = await apiJson(`/api/transferencias/${encodeURIComponent(transferId)}/atender`, {
+          method: "POST"
+        });
+        const { url, token, room: salaNombre, transferencia } = res;
+
+        opRoom = new LivekitClient.Room();
+        opActiveTransferId = transferId;
+
+        opRoom.on(LivekitClient.RoomEvent.TrackSubscribed, (track) => {
+          if (track.kind === LivekitClient.Track.Kind.Audio) {
+            const el = track.attach();
+            el.dataset.opLk = "1";
+            document.body.appendChild(el);
+          }
+        });
+        opRoom.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+          if (track.kind === LivekitClient.Track.Kind.Audio) {
+            track.detach().forEach((el) => el.remove());
+          }
+        });
+        opRoom.on(LivekitClient.RoomEvent.ParticipantDisconnected, (participant) => {
+          if ((participant.identity || "").startsWith("ciudadano-") && opRoom) {
+            colgarOperador("El ciudadano ha colgado la llamada.");
+          }
+        });
+        opRoom.on(LivekitClient.RoomEvent.Disconnected, () => {
+          if (opRoom) colgarOperador("Sesión de operador desconectada.");
+        });
+
+        await opRoom.connect(url, token);
+        await opRoom.startAudio();
+        await opRoom.localParticipant.setMicrophoneEnabled(true, {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        });
+
+        opElapsedSec = 0;
+        $("opTimer").textContent = "00:00";
+        stopOpTimer();
+        opTimerInterval = setInterval(() => {
+          opElapsedSec += 1;
+          $("opTimer").textContent = fmtOpTimer(opElapsedSec);
+        }, 1000);
+
+        $("opActiveRoom").textContent = salaNombre;
+        $("opActiveMotivo").innerHTML = `Motivo: ${highlightRgpd(transferencia.motivo)}`;
+        $("opActiveContext").innerHTML = renderResumenTurnosHtml(transferencia.resumen_dialogo, true);
+        $("opActiveCall").hidden = false;
+        $("handoffAlertBanner").hidden = true;
+        showToast("Conectado en línea con el ciudadano. El asistente de IA se ha retirado.", "ok");
+        await loadTransferencias();
+      } catch (err) {
+        console.error(err);
+        showToast(`No se pudo atender la llamada: ${err.message}`, "err");
+        await colgarOperador("");
+      }
+    }
+
+    async function descartarTransferencia(transferId) {
+      try {
+        await apiJson(`/api/transferencias/${encodeURIComponent(transferId)}/descartar`, {
+          method: "POST"
+        });
+        showToast("Solicitud descartada.", "ok");
+        await loadTransferencias();
+      } catch (err) {
+        showToast(`No se pudo descartar: ${err.message}`, "err");
+      }
+    }
+
+    $("btnOpColgar").addEventListener("click", () => colgarOperador());
+    $("btnOpMute").addEventListener("click", async () => {
+      if (!opRoom) return;
+      opMuted = !opMuted;
+      try {
+        await opRoom.localParticipant.setMicrophoneEnabled(!opMuted, {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true
+        });
+        $("btnOpMute").textContent = opMuted ? "Reactivar micrófono" : "Silenciar micrófono";
+      } catch (err) {
+        console.error(err);
+      }
+    });
+
+    setInterval(() => {
+      if (!document.hidden) loadTransferencias();
+    }, 3000);
+
     /* --- INIT --- */
     loadResumen();
+    loadTransferencias();
   </script>
 </body>
 </html>

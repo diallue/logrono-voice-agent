@@ -124,6 +124,9 @@
     .acoustic-chamber.state-listening .agent-dot { background: var(--status-ok); }
     .acoustic-chamber.state-thinking .agent-dot { background: var(--status-warn); }
     .acoustic-chamber.state-speaking .agent-dot { background: var(--accent-rioja); }
+    .acoustic-chamber.state-human .agent-dot { background: var(--status-ok); }
+    .acoustic-chamber.live.state-human .dial-core { border-color: var(--status-ok); }
+    .acoustic-chamber.live.state-human .dial-ring-outer { border-color: rgba(34, 197, 94, 0.55); animation: pulse-ring 2.2s ease-out infinite; }
 
     .dial {
       position: relative;
@@ -310,6 +313,7 @@
   <script>
     let room = null;
     let isMuted = false;
+    let conOperadorHumano = false;
     let timerInterval = null;
     let elapsedSec = 0;
 
@@ -328,9 +332,21 @@
     const btnLlamar = document.getElementById("btnLlamar");
     const btnMute = document.getElementById("btnMute");
 
-    function setAgentState(rawState) {
-      if (!room || isMuted) return;
+    function setHumanOperatorState() {
+      if (!room) return;
+      conOperadorHumano = true;
       chamber.classList.remove("state-listening", "state-thinking", "state-speaking");
+      chamber.classList.add("state-human");
+      if (!isMuted) {
+        agentBadge.textContent = "Operador humano";
+        estado.textContent = "En línea con un operador";
+        subEstado.textContent = "Estás hablando directamente con personal de Logroño Deporte.";
+      }
+    }
+
+    function setAgentState(rawState) {
+      if (!room || isMuted || conOperadorHumano) return;
+      chamber.classList.remove("state-listening", "state-thinking", "state-speaking", "state-human");
       if (rawState === "speaking") {
         chamber.classList.add("state-speaking");
         agentBadge.textContent = "Asistente hablando";
@@ -385,7 +401,8 @@
       }
       limpiarAudios();
       isMuted = false;
-      chamber.classList.remove("live", "muted", "state-listening", "state-thinking", "state-speaking");
+      conOperadorHumano = false;
+      chamber.classList.remove("live", "muted", "state-listening", "state-thinking", "state-speaking", "state-human");
       agentBadge.textContent = "En espera";
       estado.textContent = motivo;
       subEstado.textContent = detalle;
@@ -409,6 +426,8 @@
           agentBadge.textContent = "Micrófono en silencio";
           estado.textContent = "Micrófono en silencio";
           subEstado.textContent = "El asistente no te escucha hasta que reactives el micrófono.";
+        } else if (conOperadorHumano) {
+          setHumanOperatorState();
         } else {
           setAgentState("listening");
         }
@@ -440,6 +459,21 @@
             const el = track.attach();
             el.dataset.lk = "1";
             document.body.appendChild(el);
+          }
+        });
+        room.on(LivekitClient.RoomEvent.TrackUnsubscribed, (track) => {
+          if (track.kind === LivekitClient.Track.Kind.Audio) {
+            track.detach().forEach((el) => el.remove());
+          }
+        });
+        room.on(LivekitClient.RoomEvent.ParticipantConnected, (participant) => {
+          if ((participant.identity || "").startsWith("operador-")) {
+            setHumanOperatorState();
+          }
+        });
+        room.on(LivekitClient.RoomEvent.ParticipantDisconnected, (participant) => {
+          if ((participant.identity || "").startsWith("operador-") && conOperadorHumano && room) {
+            colgar("Llamada finalizada", "El operador de Logroño Deporte ha concluido la atención.");
           }
         });
         room.on(LivekitClient.RoomEvent.ParticipantAttributesChanged, (attrs) => {

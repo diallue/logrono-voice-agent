@@ -8,10 +8,16 @@ from pathlib import Path
 from dotenv import load_dotenv
 from google.genai import types
 from livekit import agents, rtc
-from livekit.agents import Agent, AgentServer, AgentSession, RoomInputOptions
+from livekit.agents import Agent, AgentServer, AgentSession, RoomInputOptions, llm
 from livekit.plugins import deepgram, google, noise_cancellation, silero
 
+try:
+    from livekit.plugins import groq
+except ImportError:
+    groq = None
+
 from analitica_y_datos.database import guardar_sesion_llamada_db
+from analitica_y_datos.transferencias import cancelar_transferencia_sala
 from prompts import GREETING_MESSAGE, obtener_instrucciones_con_fecha
 from tools import LogronoDeporteTools
 
@@ -74,6 +80,43 @@ def _crear_motor_tts():
     return deepgram.TTS(model=tts_model), f"Deepgram {tts_model} (respaldo)"
 
 
+def _crear_motor_llm():
+    """Usa Gemini como LLM principal con respaldo automático en Groq vía FallbackAdapter."""
+    google_key = os.getenv("GOOGLE_API_KEY", "").strip()
+    groq_key = os.getenv("GROQ_API_KEY", "").strip()
+    gemini_model = os.getenv("GEMINI_LLM_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+    groq_model = os.getenv("GROQ_LLM_MODEL", "openai/gpt-oss-120b").strip() or "openai/gpt-oss-120b"
+
+    motores = []
+    etiquetas = []
+
+    if google_key:
+        motores.append(google.LLM(model=gemini_model, api_key=google_key, temperature=0.2))
+        etiquetas.append(f"Gemini {gemini_model}")
+
+    if groq_key:
+        if groq is not None:
+            motores.append(
+                groq.LLM(
+                    model=groq_model,
+                    api_key=groq_key,
+                    temperature=0.2,
+                    parallel_tool_calls=False,
+                )
+            )
+            etiquetas.append(f"Groq {groq_model}")
+        else:
+            logger.warning("GROQ_API_KEY definida pero falta instalar livekit-plugins-groq; usando Gemini.")
+
+    if not motores:
+        motores.append(google.LLM(model=gemini_model, api_key=google_key, temperature=0.2))
+        etiquetas.append(f"Gemini {gemini_model}")
+
+    if len(motores) > 1:
+        return llm.FallbackAdapter(motores, attempt_timeout=12.0), " -> ".join(etiquetas)
+    return motores[0], etiquetas[0]
+
+
 def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> list[dict]:
     """Reconstruye el diálogo en orden cronológico real desde session.history.items."""
     items = getattr(getattr(session, "history", None), "items", None) or []
@@ -109,7 +152,7 @@ def _extraer_turnos_ordenados(session: AgentSession, respaldo: list[dict]) -> li
     return respaldo
 
 
-def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
+def _crear_sesion_voz(modo: str, instrucciones: str, vad=None) -> AgentSession:
     """Construye la sesión de voz en modo 'modular' (por defecto) o 'realtime'."""
     if modo == "realtime":
         logger.info("[MODO] MULTIMODAL REALTIME (gemini-3.8-live)")
@@ -133,11 +176,12 @@ def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
             ),
         )
 
-    llm_model = os.getenv("GEMINI_LLM_MODEL", "gemini-3.5-flash-lite").strip() or "gemini-3.5-flash-lite"
+    llm_engine, llm_label = _crear_motor_llm()
     tts_engine, tts_label = _crear_motor_tts()
-    logger.info(f"[MODO] MODULAR STREAMING (BVC + Silero VAD + Nova-3 + {llm_model} + {tts_label})")
+    vad_engine = vad if vad is not None else silero.VAD.load(min_silence_duration=0.45)
+    logger.info(f"[MODO] MODULAR STREAMING (BVC + Silero VAD + Nova-3 + {llm_label} + {tts_label})")
     return AgentSession(
-        vad=silero.VAD.load(min_silence_duration=0.45),
+        vad=vad_engine,
         stt=deepgram.STT(
             model="nova-3",
             language="es",
@@ -145,11 +189,7 @@ def _crear_sesion_voz(modo: str, instrucciones: str) -> AgentSession:
             punctuate=True,
             keyterm=_KEYTERMS_LOGRONO,
         ),
-        llm=google.LLM(
-            model=llm_model,
-            api_key=os.getenv("GOOGLE_API_KEY", "").strip(),
-            temperature=0.2,
-        ),
+        llm=llm_engine,
         tts=tts_engine,
         min_endpointing_delay=0.45,
         max_endpointing_delay=1.5,
@@ -177,7 +217,13 @@ class Assistant(Agent, LogronoDeporteTools):
             await self.session.say(GREETING_MESSAGE, allow_interruptions=True)
 
 
+def prewarm(proc: agents.JobProcess) -> None:
+    """Precarga Silero VAD al arrancar el proceso para evitar bloqueos al entrar la primera llamada."""
+    proc.userdata["vad"] = silero.VAD.load(min_silence_duration=0.45)
+
+
 server = AgentServer(num_idle_processes=1)
+server.setup_fnc = prewarm
 
 
 @server.rtc_session()
@@ -191,7 +237,12 @@ async def my_agent(ctx: agents.JobContext):
     herramientas_usadas: list[str] = []
 
     asistente = Assistant(modo=modo)
-    session = _crear_sesion_voz(modo, obtener_instrucciones_con_fecha())
+    asistente._sala_actual = ctx.room.name or ""
+    asistente._turnos_respaldo = turnos_respaldo
+    operador_conectado = False
+
+    vad_precargado = ctx.proc.userdata.get("vad")
+    session = _crear_sesion_voz(modo, obtener_instrucciones_con_fecha(), vad=vad_precargado)
 
     @session.on("conversation_item_added")
     def on_conversation_item(event):
@@ -212,6 +263,8 @@ async def my_agent(ctx: agents.JobContext):
                 herramientas_usadas.append(fc.name)
 
     async def guardar_al_finalizar() -> None:
+        if not operador_conectado and ctx.room.name:
+            await asyncio.to_thread(cancelar_transferencia_sala, ctx.room.name)
         turnos_finales = _extraer_turnos_ordenados(session, turnos_respaldo)
         if not turnos_finales:
             logger.info(f"[SESION] Sala '{ctx.room.name}' cerrada sin turnos. No se guarda en BD.")
@@ -233,6 +286,15 @@ async def my_agent(ctx: agents.JobContext):
         )
 
     ctx.add_shutdown_callback(guardar_al_finalizar)
+
+    @ctx.room.on("participant_connected")
+    def on_participant_connected(participant: rtc.RemoteParticipant):
+        nonlocal operador_conectado
+        identidad = getattr(participant, "identity", "") or ""
+        if identidad.startswith("operador-") and not operador_conectado:
+            operador_conectado = True
+            logger.info(f"[HANDOFF] Operador '{identidad}' unido a '{ctx.room.name}'. Cediendo la llamada.")
+            session.shutdown(drain=False)
 
     @ctx.room.on("sip_dtmf_received")
     def on_dtmf_received(dtmf: rtc.SipDTMF):

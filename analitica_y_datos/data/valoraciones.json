@@ -48,5 +48,25 @@
     "actividad": "General",
     "abonado_hash": "anonimo",
     "enviada_api_oficial": false
+  },
+  {
+    "valoracion_id": "val_97d5e8a6",
+    "fecha": "2026-12-17T11:54:49",
+    "puntuacion": 1,
+    "comentario": "Es muy feo",
+    "instalacion": "General",
+    "actividad": "General",
+    "abonado_hash": "anonimo",
+    "enviada_api_oficial": false
+  },
+  {
+    "valoracion_id": "val_61cb575a",
+    "fecha": "2026-12-17T11:55:07",
+    "puntuacion": 1,
+    "comentario": "Puntuación de uno sobre cinco, muy feo",
+    "instalacion": "General",
+    "actividad": "General",
+    "abonado_hash": "anonimo",
+    "enviada_api_oficial": false
   }
 ]
