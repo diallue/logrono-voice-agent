@@ -16,7 +16,7 @@ _REGEX_DNI_DELETREADO = re.compile(
 )
 
 _REGEX_DNI_NIE = re.compile(
-    r"\b(?:[XYZ][\s\-\.,]?(?:\d[\s\-\.,]?){7}|(?:\d[\s\-\.,]?){8})[A-Z]\b",
+    r"\b(?:[XYZ][\s\-\.,]{0,3}(?:\d[\s\-\.,]{0,3}){7}|(?:\d[\s\-\.,]{0,3}){8})[A-Z]\b",
     re.IGNORECASE,
 )
 

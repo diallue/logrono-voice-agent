@@ -1438,8 +1438,8 @@
 
     function highlightRgpd(str) {
       return esc(str).replace(
-        /\[(DNI|TELEFONO|EMAIL|IBAN|TARJETA)_PROTEGIDO\]/g,
-        '<mark class="rgpd-mask">[$1_PROTEGIDO]</mark>'
+        /\[(?:(?:DNI|TELEFONO|EMAIL|IBAN)_PROTEGIDO|TARJETA_PROTEGIDA)\]/g,
+        '<mark class="rgpd-mask">$&</mark>'
       );
     }
 

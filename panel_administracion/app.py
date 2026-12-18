@@ -324,6 +324,8 @@ async def lanzar_sincronizacion_web():
     }
 
 
+# --- RUTAS PÚBLICAS (/health, /llamar, /api/livekit-token) ---
+
 @app.get("/health")
 async def healthcheck():
     return {"status": "ok"}
@@ -369,6 +371,8 @@ async def generar_token_llamada(request: Request):
     )
     return {"url": url, "token": token, "room": sala}
 
+
+# --- TRANSFERENCIA A OPERADOR HUMANO (WARM HANDOFF WEBRTC) ---
 
 @app.get("/api/transferencias", dependencies=[Depends(_verificar_admin)])
 async def obtener_cola_transferencias():

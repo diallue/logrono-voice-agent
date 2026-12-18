@@ -24,14 +24,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consultar los cursos en los que está inscrito mediante su DNI.",
+      "intencion": "Consultar los cursos en los que está inscrito un abonado proporcionando su DNI.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "cursos",
         "dni",
-        "pilates",
-        "lobete"
+        "abonado",
+        "pilates"
       ],
       "procesado": true
     }
@@ -108,14 +108,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar la ocupacion actual del gimnasio de Lobete",
+      "intencion": "Consultar la ocupación o aforo actual en el gimnasio",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "gimnasio",
-        "lobete",
         "aforo",
-        "ocupacion"
+        "lobete",
+        "plazas libres"
       ],
       "procesado": true
     }
@@ -251,7 +251,7 @@
       "tags": [
         "tarifas",
         "abono anual",
-        "precio"
+        "precios"
       ],
       "procesado": true
     }
@@ -313,14 +313,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Tarifas y Abonos",
-      "intencion": "consultar sobre tarifas o abonos",
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "El usuario no comprende las opciones del menú y responde en inglés o con frases inconexas.",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
-        "tarifas",
-        "abonos",
-        "menu"
+        "incomprensión",
+        "bucle",
+        "fricción"
       ],
       "procesado": true
     }
@@ -406,16 +406,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio y detalles del abono anual",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
-        "tarifas",
-        "abono anual",
-        "precios"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -608,14 +606,16 @@
       }
     ],
     "analitica_ia": {
-      "procesado": true,
-      "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consulta telefónica sobre tarifas y abonos",
-      "resuelta": true,
-      "friccion_detectada": false,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consultar horarios de polideportivos o instalaciones",
+      "resuelta": false,
+      "friccion_detectada": true,
       "tags": [
-        "tarifas"
-      ]
+        "instalaciones",
+        "horarios",
+        "polideportivo"
+      ],
+      "procesado": true
     }
   },
   {
@@ -741,14 +741,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar horarios, disponibilidad y aforo de instalaciones deportivas como Las Gaunas y Lobete.",
+      "intencion": "Consultar horarios, disponibilidad y tarifas de instalaciones deportivas como Las Gaunas y el C.D.M. Lobete.",
       "resuelta": true,
-      "friccion_detectada": true,
+      "friccion_detectada": false,
       "tags": [
         "instalaciones",
         "horarios",
-        "aforo",
-        "lobete"
+        "disponibilidad",
+        "gimnasio"
       ],
       "procesado": true
     }
@@ -834,13 +834,13 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Actividades e Inscripciones",
-      "intencion": "Consultar el funcionamiento del servicio 'Si no puedes hoy'",
+      "intencion": "Consultar información sobre el funcionamiento del servicio Si no puedes hoy para cambios de sesión.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "actividades",
         "si no puedes hoy",
         "cursos anuales",
+        "cambio de sesion",
         "portal del abonado"
       ],
       "procesado": true
@@ -964,14 +964,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar la ubicación de instalaciones deportivas y centros privados",
+      "intencion": "Consultar la ubicación del Palacio de los Deportes y del Campo de Golf, y preguntar por gimnasios privados.",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
+        "instalaciones",
+        "ubicacion",
         "palacio de deportes",
-        "campo de golf",
-        "dirección",
-        "centros privados"
+        "campo de golf"
       ],
       "procesado": true
     }
@@ -1121,8 +1121,8 @@
       "tags": [
         "instalaciones",
         "ubicacion",
-        "autobus",
-        "como llegar"
+        "transporte",
+        "oficinas"
       ],
       "procesado": true
     }
@@ -1305,12 +1305,12 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Actividades e Inscripciones",
-      "intencion": "Consultar actividades acuáticas, horarios, precios y posteriormente información sobre el localizador y autobuses",
+      "intencion": "Consultar actividades acuaticas, horarios, tarifas y resolver dudas sobre el localizador y otros temas varios.",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
-        "natacion",
-        "horarios",
+        "actividades acuaticas",
+        "natation",
         "tarifas",
         "localizador"
       ],
@@ -1573,17 +1573,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consultar los cursos asociados a su DNI y expresar malestar psicológico extremo.",
-      "resuelta": false,
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "resuelta": true,
       "friccion_detectada": true,
       "tags": [
-        "cursos",
-        "dni",
-        "privacidad",
-        "emergencia"
-      ],
-      "procesado": true
+        "cursos"
+      ]
     }
   },
   {
@@ -1636,16 +1633,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio del abono anual",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "abono anual",
-        "tarifas",
-        "precios"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -1771,17 +1766,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar la ubicación y características del campo de golf de Logroño",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "campo de golf",
-        "ubicacion",
-        "la grajera",
         "instalaciones"
-      ],
-      "procesado": true
+      ]
     }
   },
   {
@@ -1985,17 +1977,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio de la sala de musculación y opciones de abonos anuales o mensuales para jóvenes.",
-      "resuelta": true,
-      "friccion_detectada": true,
+      "procesado": true,
+      "categoria_principal": "Instalaciones y Aforos",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
+      "resuelta": false,
+      "friccion_detectada": false,
       "tags": [
-        "tarifas",
-        "abonos",
-        "gimnasio",
-        "musculacion"
-      ],
-      "procesado": true
+        "instalaciones"
+      ]
     }
   },
   {
@@ -2025,16 +2014,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "El usuario responde con una ubicación errónea en lugar de una opción del menú y no se entiende su consulta.",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "error de transcripción",
-        "menú principal",
-        "incomprensión"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -2065,13 +2052,12 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar información sobre tarifas o abonos",
+      "intencion": "Consultar tarifas o abonos",
       "resuelta": false,
       "friccion_detectada": false,
       "tags": [
         "tarifas",
-        "abonos",
-        "menu"
+        "abonos"
       ],
       "procesado": true
     }
@@ -2212,9 +2198,9 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar cómo cancelar una reserva y cómo llegar a diferentes instalaciones deportivas desde distintas ubicaciones.",
+      "intencion": "Consultar cómo cancelar una reserva y cómo llegar a diferentes instalaciones deportivas de Logroño.",
       "resuelta": true,
-      "friccion_detectada": true,
+      "friccion_detectada": false,
       "tags": [
         "reservas",
         "anulación",
@@ -2294,14 +2280,17 @@
       }
     ],
     "analitica_ia": {
-      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "intencion": "Dejar una valoración de cinco sobre cinco sobre las instalaciones.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "cursos"
-      ]
+        "valoración",
+        "instalaciones",
+        "puntuación",
+        "opinión"
+      ],
+      "procesado": true
     }
   },
   {
@@ -2437,7 +2426,7 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Trámites y Oficinas",
-      "intencion": "Consultar la dirección de las oficinas, las tarifas de los abonos anuales y dejar una valoración negativa sobre la piscina.",
+      "intencion": "Consultar la dirección de las oficinas, las tarifas de los abonos anuales y dejar una valoración negativa sobre la limpieza de la piscina.",
       "resuelta": true,
       "friccion_detectada": true,
       "tags": [
@@ -2491,14 +2480,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "El usuario intenta interactuar con el sistema automatizado pero se muestra confuso y no completa ninguna consulta clara.",
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "El usuario no tiene claro qué opción elegir y habla de forma inconexa",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
         "confusión",
         "bucle",
-        "interrupción"
+        "silencio"
       ],
       "procesado": true
     }
@@ -2575,14 +2564,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar horarios, ubicación y tarifas de la pista de hielo",
+      "intencion": "Consultar los horarios, ubicación y precios de la pista de hielo en el centro municipal Lobete",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "pista de hielo",
         "lobete",
-        "tarifas",
-        "horarios"
+        "horarios",
+        "precios"
       ],
       "procesado": true
     }
@@ -2619,14 +2608,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "Contactar con el servicio pero la llamada se interrumpió al inicio.",
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "contactar con el servicio pero la llamada se interrumpió al inicio",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
-        "saludo",
-        "corte",
-        "informacion"
+        "silencio",
+        "interrupcion",
+        "inicio"
       ],
       "procesado": true
     }
@@ -2661,13 +2650,13 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar la ocupación de los gimnasios.",
+      "intencion": "Consultar la ocupación o información relacionada con instalaciones pulsando la opción 4.",
       "resuelta": false,
       "friccion_detectada": false,
       "tags": [
-        "gimnasios",
-        "ocupación",
-        "aforos"
+        "instalaciones",
+        "aforos",
+        "opcion 4"
       ],
       "procesado": true
     }
@@ -2929,17 +2918,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consultar cursos asociados a un DNI y dejar una valoración, generando un conflicto grave por errores de reconocimiento.",
-      "resuelta": false,
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
+      "resuelta": true,
       "friccion_detectada": true,
       "tags": [
-        "cursos",
-        "dni",
-        "valoracion",
-        "amenazas"
-      ],
-      "procesado": true
+        "cursos"
+      ]
     }
   },
   {
@@ -3007,16 +2993,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Dejar una valoración sobre la pista de hielo de Lobete",
+      "intencion": "Consulta telefónica sobre cursos por dni y valoraciones",
       "resuelta": true,
-      "friccion_detectada": true,
+      "friccion_detectada": false,
       "tags": [
-        "valoracion",
-        "pista de hielo",
-        "lobete"
-      ],
-      "procesado": true
+        "cursos"
+      ]
     }
   },
   {
@@ -3051,17 +3035,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio del abono anual",
-      "resuelta": false,
-      "friccion_detectada": true,
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
+      "friccion_detectada": false,
       "tags": [
-        "abono anual",
-        "precios",
-        "tarifas",
-        "sin respuesta"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -3091,16 +3072,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Reservas y Localizador",
-      "intencion": "El usuario quiere consultar sobre reservas o localizador.",
-      "resuelta": false,
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "reservas",
-        "localizador",
-        "anulaciones"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -3169,13 +3148,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Actividades e Inscripciones",
-      "intencion": "Consultar las actividades deportivas disponibles en el centro municipal Lobete",
+      "intencion": "Consultar las actividades deportivas y de natación disponibles en el centro Lobete",
       "resuelta": false,
-      "friccion_detectada": false,
+      "friccion_detectada": true,
       "tags": [
         "actividades",
         "lobete",
-        "natacion"
+        "natacion",
+        "corte"
       ],
       "procesado": true
     }
@@ -3227,16 +3207,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Actividades e Inscripciones",
-      "intencion": "Consultar información sobre actividades e inscripciones deportivas",
-      "resuelta": false,
+      "procesado": true,
+      "categoria_principal": "Tarifas y Abonos",
+      "intencion": "Consulta telefónica sobre tarifas y abonos",
+      "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "actividades",
-        "inscripciones",
-        "deportes"
-      ],
-      "procesado": true
+        "tarifas"
+      ]
     }
   },
   {
@@ -3325,17 +3303,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar actividades, tarifas de piscina y ubicación del centro Lobete",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
       "resuelta": true,
       "friccion_detectada": true,
       "tags": [
-        "lobete",
-        "piscinas",
-        "ubicacion",
-        "friccion"
-      ],
-      "procesado": true
+        "instalaciones"
+      ]
     }
   },
   {
@@ -3419,17 +3394,14 @@
       }
     ],
     "analitica_ia": {
+      "procesado": true,
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar la ubicación y cómo llegar a las instalaciones deportivas municipales como Las Gaunas y La Grajera.",
+      "intencion": "Consulta telefónica sobre instalaciones y aforos",
       "resuelta": true,
-      "friccion_detectada": true,
+      "friccion_detectada": false,
       "tags": [
-        "instalaciones",
-        "ubicacion",
-        "las gaunas",
-        "la grajera"
-      ],
-      "procesado": true
+        "instalaciones"
+      ]
     }
   },
   {
@@ -3499,14 +3471,13 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio del abono anual para adultos empadronados",
-      "resuelta": true,
+      "intencion": "Consultar el precio del abono anual",
+      "resuelta": false,
       "friccion_detectada": false,
       "tags": [
-        "abono anual",
         "tarifas",
-        "adultos",
-        "empadronados"
+        "abono anual",
+        "precios"
       ],
       "procesado": true
     }
@@ -3566,13 +3537,13 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar el precio del abono monoparental",
+      "intencion": "Consultar la tarifa del abono familiar monoparental.",
       "resuelta": true,
       "friccion_detectada": true,
       "tags": [
         "tarifas",
         "abono monoparental",
-        "precio"
+        "precios"
       ],
       "procesado": true
     }
@@ -3663,14 +3634,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Tarifas y Abonos",
-      "intencion": "Consultar precios y condiciones de abonos anuales, monoparentales y mensuales",
+      "intencion": "Consultar información sobre abonos monoparentales, anuales y mensuales.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "abonos",
+        "tarifas",
         "monoparental",
-        "anual",
-        "tarifas"
+        "mensual"
       ],
       "procesado": true
     }
@@ -3797,7 +3768,7 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar qué polideportivos e instalaciones de pistas hay disponibles, concretamente para tenis y pádel.",
+      "intencion": "Consultar qué tipos de pistas y polideportivos hay disponibles, centrándose específicamente en las instalaciones de tenis en Las Norias.",
       "resuelta": true,
       "friccion_detectada": true,
       "tags": [
@@ -3891,13 +3862,13 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Instalaciones y Aforos",
-      "intencion": "Consultar cómo reservar pistas deportivas en diferentes centros y la ubicación de La Grajera.",
+      "intencion": "Consultar disponibilidad de pistas en Las Gaunas, tipos de pistas reservables y cómo llegar a La Grajera.",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "reservas",
         "pistas",
-        "lobete",
+        "las gaunas",
         "la grajera"
       ],
       "procesado": true
@@ -3981,7 +3952,7 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Reservas y Localizador",
-      "intencion": "Consultar cómo reservar una pista de pádel en el centro municipal Lobete",
+      "intencion": "Saber cómo reservar una pista de pádel en Lobete",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
@@ -4398,14 +4369,14 @@
     ],
     "analitica_ia": {
       "categoria_principal": "Cursos por DNI y Valoraciones",
-      "intencion": "Consultar cursos asociados a un DNI y dejar valoraciones irrelevantes sobre zoológicos o videojuegos.",
+      "intencion": "El usuario realizó múltiples consultas inconexas sobre cursos por DNI, valoraciones de zoológicos, idiomas extranjeros y videojuegos, culminando en insultos y amenazas.",
       "resuelta": false,
       "friccion_detectada": true,
       "tags": [
+        "valoraciones",
         "cursos",
-        "valoracion",
-        "dni",
-        "friccion"
+        "friccion",
+        "insultos"
       ],
       "procesado": true
     }
@@ -4449,14 +4420,13 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "Hablar con un operador humano",
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "Hablar directamente con un agente humano",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "operador",
-        "humano",
-        "atencion al cliente"
+        "operador humano",
+        "derivación"
       ],
       "procesado": true
     }
@@ -4517,14 +4487,14 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "Hablar con un operador humano",
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "Hablar directamente con un operador humano",
       "resuelta": true,
       "friccion_detectada": false,
       "tags": [
-        "operador",
-        "humano",
-        "atencion"
+        "operador humano",
+        "atención al cliente",
+        "derivación"
       ],
       "procesado": true
     }
@@ -4585,14 +4555,15 @@
       }
     ],
     "analitica_ia": {
-      "categoria_principal": "Trámites y Oficinas",
-      "intencion": "Hablar con un operador humano",
-      "resuelta": false,
+      "categoria_principal": "Derivación a Operador Humano",
+      "intencion": "Hablar directamente con un agente humano",
+      "resuelta": true,
       "friccion_detectada": false,
       "tags": [
         "operador",
-        "atencion al cliente",
-        "transferencia"
+        "humano",
+        "transferencia",
+        "atención"
       ],
       "procesado": true
     }

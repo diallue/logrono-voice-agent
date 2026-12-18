@@ -29,13 +29,13 @@ logger = logging.getLogger("analitica_nocturna")
 class ResultadoAnaliticaIA(BaseModel):
     categoria_principal: str = Field(
         description=(
-            "Una de estas 6 categorías exactas: 'Tarifas y Abonos', 'Reservas y Localizador', "
+            "Una de estas 7 categorías exactas: 'Tarifas y Abonos', 'Reservas y Localizador', "
             "'Actividades e Inscripciones', 'Instalaciones y Aforos', 'Trámites y Oficinas', "
-            "'Cursos por DNI y Valoraciones'."
+            "'Cursos por DNI y Valoraciones', 'Derivación a Operador Humano'."
         )
     )
     intencion: str = Field(description="Resumen en una frase breve de qué quería consultar el usuario.")
-    resuelta: bool = Field(description="True si el agente respondió con el dato concreto; False si dijo que no disponía del dato o remitió al teléfono.")
+    resuelta: bool = Field(description="True si el agente respondió con el dato concreto o transfirió correctamente a un operador humano; False si no disponía del dato o remitió al teléfono.")
     friccion_detectada: bool = Field(description="True si hubo errores de transcripción por voz, negaciones ('no, no') o fallos al dictar el DNI.")
     tags: list[str] = Field(description="Entre 1 y 4 palabras clave en minúsculas sobre los temas tratados.")
 
@@ -46,6 +46,16 @@ def _analizar_por_reglas_locales(sesion: dict) -> dict:
         t.get("texto", "").lower() for t in sesion.get("dialogo", []) if t.get("rol") == "usuario"
     )
     herramientas = sesion.get("herramientas_usadas", [])
+
+    if "solicitar_operador_humano" in herramientas:
+        return {
+            "procesado": True,
+            "categoria_principal": "Derivación a Operador Humano",
+            "intencion": "Solicitud de transferencia a un operador humano",
+            "resuelta": True,
+            "friccion_detectada": False,
+            "tags": ["operador", "transferencia"],
+        }
 
     if "consultar_cursos_abonado" in herramientas or "registrar_valoracion" in herramientas or "dni" in texto_completo:
         categoria = "Cursos por DNI y Valoraciones"
@@ -129,6 +139,9 @@ def _analizar_con_gemini(sesion: dict, cliente: genai.Client | None) -> dict:
             )
             datos_crudos = json.loads(respuesta.text or "{}")
             validado = ResultadoAnaliticaIA.model_validate(datos_crudos).model_dump()
+            if "solicitar_operador_humano" in sesion.get("herramientas_usadas", []):
+                validado["categoria_principal"] = "Derivación a Operador Humano"
+                validado["resuelta"] = True
             validado["procesado"] = True
             time.sleep(0.5)
             return validado
